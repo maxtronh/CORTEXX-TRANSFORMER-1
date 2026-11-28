@@ -1,0 +1,85 @@
+Metadata-Version: 2.4
+Name: neo-api
+Version: 0.1.0
+Summary: NEO Analytics - JPL SBDB and CAD API client
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: httpx>=0.25.0
+Requires-Dist: pydantic>=2.5.0
+Requires-Dist: pydantic-settings>=2.1.0
+Requires-Dist: typer>=0.9.0
+Requires-Dist: rich>=13.0.0
+Provides-Extra: dev
+Requires-Dist: pytest>=7.4.0; extra == "dev"
+Requires-Dist: pytest-mock>=3.12.0; extra == "dev"
+Requires-Dist: pytest-cov>=4.1.0; extra == "dev"
+Requires-Dist: respx>=0.20.0; extra == "dev"
+Requires-Dist: ruff>=0.1.0; extra == "dev"
+Requires-Dist: mypy>=1.7.0; extra == "dev"
+
+# NEO Analytics (Project 07)
+
+**Owner:** Manthan  
+**Wave:** 1  
+**Status:** API client implemented with offline tests
+
+## Overview
+
+NEO Analytics provides a Python client for querying JPL's Small-Body Database (SBDB) and Close Approach Data (CAD) APIs. The client is designed for reproducible scientific research with proper error handling, retries, and provenance tracking.
+
+## Features
+
+- **Pydantic v2 models** for request/response validation
+- **httpx client** with configurable timeouts and bounded retries
+- **Provenance metadata** (API version, request timestamp, parameters)
+- **Offline mocked pytest tests** - no network calls in test suite
+- **CLI query runner** for interactive exploration
+- **Proper exception hierarchy** for HTTP, parsing, timeout, and rate-limit errors
+
+## Installation
+
+```bash
+cd projects/07-neo
+pip install -e .[dev]
+```
+
+## Quick Start
+
+### Python API
+
+```python
+from neo_api.client.sbdb_client import SBDBClient
+from neo_api.client.cad_client import CADClient
+
+# Query SBDB for object data
+with SBDBClient() as client:
+    response = client.get_with_physical("433")  # Eros
+    print(f"Object: {response.object.fullname}")
+    print(f"Diameter: {response.object.phys_par.diam} km")
+    print(f"Orbit class: {response.object.orbit.class_}")
+
+# Query CAD for close approaches
+with CADClient() as client:
+    response = client.get_earth_approaches(dist_max="10LD", date_min="2024-01-01")
+    for ca in response.close_approaches[:5]:
+        print(f"{ca.cd}: {ca.des} at {ca.dist:.6f} au ({ca.v_rel:.2f} km/s)")
+```
+
+### CLI
+
+```bash
+# Query SBDB by designation
+neo-api sbdb --des 433 --phys --ca
+
+# Query SBDB by name
+neo-api sbdb --name Eros --phys --sentry
+
+# Get Earth close approaches (next 60 days)
+neo-api cad-earth --dist-max 10LD
+
+# Get close approaches for specific object
+neo-api cad-object 433 --date-min 2020-01-01
+
+# Custom CAD query
+neo-api cad --des 433 --date-min 2020-01-01 --date-max 2025-01-01 --sort dist
+```
