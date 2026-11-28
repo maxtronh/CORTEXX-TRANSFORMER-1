@@ -1,0 +1,21 @@
+project_id,project_name,owner,wave,initial_scope,first_candidate_data_sources,status
+01,Wildfire Intelligence,Yugwardhan,1,Active-fire observation mapping and historical activity analysis,NASA FIRMS MODIS/VIIRS; MODIS burned area,Not started
+02,Agricultural Intelligence,Sumit,1,Vegetation and soil-moisture condition monitoring,NASA POWER; SMAP; MODIS vegetation; Landsat,Not started
+03,Flood Intelligence,Yugwardhan,2,Flood extent mapping and change analysis,MODIS; Landsat; GPM; elevation data,Not started
+04,Coastal Intelligence,Sumit,2,Shoreline change measurement,Landsat; MODIS; supporting tide/coastline data,Not started
+05,Urban Heat Intelligence,Yugwardhan,3,Land-surface temperature and vegetation pattern analysis,Landsat thermal; MODIS; NASA POWER,Not started
+06,Air Quality Intelligence,Manoj,1,Atmospheric indicator analysis with ground validation,Aura/OMI; MODIS aerosol; ground station observations,Not started
+07,NEO Analytics,Manthan,1,Small-body data and close-approach research analytics,JPL SBDB API; CAD API; Sentry data,Not started
+08,Water Resource Intelligence,Sumit,3,Reservoir surface-area and hydrological indicator monitoring,Landsat; MODIS; SMAP; GPM,Not started
+09,Landslide Intelligence,Yugwardhan,4,Susceptibility mapping with independent event inventory,NASADEM; GPM; Landsat; external landslide inventory,Not started
+10,Space Life Science AI,Manthan,2,Research dataset harmonization and cross-study analysis,NASA OSDR/GeneLab; NASA PSI,Not started
+11,Methane Intelligence,Manthan,3,Satellite-observed methane plume analysis,EMIT methane products; complementary atmospheric data,Not started
+12,Marine Ecosystem Intelligence,Manoj,2,Ocean colour and chlorophyll trend analysis,NASA OceanColor; MODIS; supporting ocean data,Not started
+13,Snow and Glacier Intelligence,Manoj,3,Snow cover and glacier change monitoring,MODIS; Landsat; ICESat-2; NSIDC products,Not started
+14,Coral Reef Intelligence,Manoj,4,Marine heat-stress indicator analysis,OceanColor; sea-surface temperature products; reef reference data,Not started
+15,Dust Intelligence,Manthan,4,Dust/aerosol event analysis,MODIS aerosol; Earthdata atmospheric products,Not started
+16,Ocean Intelligence,Manthan,5,Ocean parameter time-series analysis,PO.DAAC; sea-surface temperature; ocean wind/topography products,Not started
+17,Solar Site Intelligence,Sumit,4,Solar resource screening and weather variability analysis,NASA POWER solar and meteorological products,Not started
+18,Land Subsidence Intelligence,Yugwardhan,5,Ground deformation time-series analysis,NISAR; compatible SAR/InSAR products; elevation/context layers,Not started
+19,Forest Carbon Intelligence,Manoj,5,Forest structure/biomass indicator analysis,GEDI; Landsat; MODIS; field/reference biomass data,Not started
+20,Urban Growth Intelligence,Sumit,5,Built-up area and land-cover change analysis,Landsat; VIIRS nighttime lights; supporting urban datasets,Not started
