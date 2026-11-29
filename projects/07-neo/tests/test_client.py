@@ -1,13 +1,14 @@
 """Tests for BaseClient retries, errors, and provenance."""
 
-import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
+
 import httpx
+import pytest
 
 from neo_api.client.base_client import BaseClient
 from neo_api.client.exceptions import (
-    NEOAPIError,
     NEOAPIHTTPError,
+    NEOAPIParseError,
     NEOAPIRateLimitError,
     NEOAPITimeoutError,
 )
@@ -52,3 +53,17 @@ class TestBaseClient:
             with pytest.raises(NEOAPIHTTPError) as exc_info:
                 client.get("sbdb.api")
             assert exc_info.value.status_code == 503
+
+    def test_invalid_success_json_is_reported_without_retry(self):
+        client = BaseClient("https://ssd-api.jpl.nasa.gov/", max_retries=2)
+        mock_response = MagicMock(spec=httpx.Response)
+        mock_response.status_code = 200
+        mock_response.json.side_effect = ValueError("invalid JSON")
+        mock_response.text = "{invalid"
+
+        with patch.object(client._client, "request", return_value=mock_response) as mock_req:
+            with pytest.raises(NEOAPIParseError, match="not valid JSON") as exc_info:
+                client.get_model("sbdb.api", response_model=SBDBResponse)
+
+        assert exc_info.value.raw_data == "{invalid"
+        mock_req.assert_called_once()

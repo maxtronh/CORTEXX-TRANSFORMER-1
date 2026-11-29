@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from typing import Any, Dict, List, Literal, Optional
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
@@ -156,8 +157,24 @@ class SBDBCloseApproach(BaseModel):
     dist_max: Optional[float] = None
     v_rel: Optional[float] = None
     v_inf: Optional[float] = None
+    sigma_t: Optional[float] = None
+    sigma_tf: Optional[str] = None
     t_sigma_f: Optional[float] = None
     body: Optional[str] = None
+
+    @field_validator("sigma_t", mode="before")
+    @classmethod
+    def parse_sigma_t(cls, value: Any) -> Optional[float]:
+        if value is None or value in ("", "_"):
+            return None
+        return float(value)
+
+    @field_validator("sigma_tf", mode="before")
+    @classmethod
+    def parse_sigma_tf(cls, value: Any) -> Optional[str]:
+        if value is None or value in ("", "_"):
+            return None
+        return str(value)
 
 
 class SBDBSentry(BaseModel):
@@ -313,13 +330,21 @@ class SBDBResponse(BaseModel):
             # Parse close approach data
             if not self.object.close_approach and "ca_data" in extra:
                 raw_ca = extra["ca_data"]
-                if isinstance(raw_ca, dict) and "data" in raw_ca:
-                    raw_ca = raw_ca["data"]
+                ca_fields: List[str] = []
+                if isinstance(raw_ca, dict):
+                    ca_fields = raw_ca.get("fields", [])
+                    raw_ca = raw_ca.get("data", [])
                 if isinstance(raw_ca, list):
                     ca_list: List[SBDBCloseApproach] = []
                     for item in raw_ca:
                         if isinstance(item, dict):
                             ca_list.append(SBDBCloseApproach.model_validate(item))
+                        elif isinstance(item, (list, tuple)) and ca_fields:
+                            ca_list.append(
+                                SBDBCloseApproach.model_validate(
+                                    dict(zip(ca_fields, item, strict=False))
+                                )
+                            )
                     self.object.close_approach = ca_list
 
 

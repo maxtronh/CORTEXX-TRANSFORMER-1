@@ -2,8 +2,8 @@
 
 from typing import Any, Optional
 
-from .base_client import BaseClient
 from ..models.cad import CADRequest, CADResponse
+from .base_client import BaseClient
 
 
 class CADClient(BaseClient[CADResponse]):
@@ -31,6 +31,7 @@ class CADClient(BaseClient[CADResponse]):
     def query(self, request: CADRequest | dict[str, Any]) -> CADResponse:
         """Query CAD with request parameters."""
         if isinstance(request, dict):
+            CADRequest.model_validate(request)
             params = request
         else:
             params = request.to_query_params()

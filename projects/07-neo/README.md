@@ -63,4 +63,21 @@ neo-api cad-object 433 --date-min 2020-01-01
 
 # Custom CAD query
 neo-api cad --des 433 --date-min 2020-01-01 --date-max 2025-01-01 --sort dist
+
+# Request at most 25 results, beginning with result 51, sorted by descending distance
+neo-api cad --limit 25 --sort=-dist
 ```
+
+CAD `limit` is sent to the API; `limit-from` is a 1-based offset and requires `limit`.
+Supported sort keys are `date`, `dist`, `dist-min`, `v-inf`, `v-rel`, `h`, and `object`;
+prefix a key with `-` for descending order.
+See the [JPL CAD API documentation](https://ssd-api.jpl.nasa.gov/doc/cad.html) for the
+complete parameter reference.
+
+For SBDB, designation `433` and SPK-ID `2000433` are distinct identifiers; the Eros
+offline fixture and model assertions use this same pairing. SBDB `sigma_t` is the
+numeric 3-sigma time uncertainty in minutes, while `sigma_tf` is its formatted
+duration. CAD `t_sigma_f` is a formatted duration string; these source fields remain
+separate so numeric and formatted uncertainties are not conflated.
+See the [JPL SBDB API documentation](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) for
+field definitions and units.
