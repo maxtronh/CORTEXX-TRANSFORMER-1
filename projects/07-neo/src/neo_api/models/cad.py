@@ -1,8 +1,9 @@
 """Pydantic v2 models for JPL Close Approach Data API request and response."""
 
 from datetime import datetime
-from typing import Any, Literal, Optional
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from typing import Any, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class CADRequest(BaseModel):
@@ -33,9 +34,10 @@ class CADRequest(BaseModel):
     des: Optional[str] = Field(default=None, description="Selector: only data for object matching this designation")
     body: Optional[str] = Field(default=None, description="Selector: close approach body")
     diameter: bool = Field(default=False, description="Include diameter and diameter_sigma in output")
-    limit_from: Optional[int] = Field(default=None, alias="limit-from", description="Pagination: start from this index (0-based)")
+    limit_from: Optional[int] = Field(default=None, alias="limit-from", ge=1, description="Pagination: first result index (1-based)")
+    limit: Optional[int] = Field(default=None, ge=1, description="Maximum number of records to return")
     total_only: bool = Field(default=False, alias="total-only", description="Return only total count without data")
-    sort: Optional[Literal["date", "dist", "v-inf", "v-rel", "h", "diameter"]] = Field(default=None, description="Sort key")
+    sort: Optional[str] = Field(default=None, description="Sort key; prepend '-' for descending order")
 
     @field_validator("date_min", "date_max", "des", mode="before")
     @classmethod
@@ -43,6 +45,25 @@ class CADRequest(BaseModel):
         if v is not None:
             return v.strip()
         return v
+
+    @field_validator("sort", mode="before")
+    @classmethod
+    def validate_sort(cls, value: Any) -> Optional[str]:
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise ValueError("CAD sort key must be a string")
+        value = value.strip()
+        sort_key = value[1:] if value.startswith("-") else value
+        if sort_key not in {"date", "dist", "dist-min", "v-inf", "v-rel", "h", "object"}:
+            raise ValueError(f"Unsupported CAD sort key: {value}")
+        return value
+
+    @model_validator(mode="after")
+    def validate_pagination(self) -> "CADRequest":
+        if self.limit_from is not None and self.limit is None:
+            raise ValueError("'limit' is required when 'limit-from' is specified")
+        return self
 
     def to_query_params(self) -> dict[str, Any]:
         """Convert to query parameters for HTTP request."""
@@ -95,6 +116,8 @@ class CADRequest(BaseModel):
             params["diameter"] = "1"
         if self.limit_from is not None:
             params["limit-from"] = str(self.limit_from)
+        if self.limit is not None:
+            params["limit"] = str(self.limit)
         if self.total_only:
             params["total-only"] = "1"
         if self.sort is not None:
@@ -114,7 +137,7 @@ class CloseApproach(BaseModel):
     dist_max: Optional[float] = Field(default=None, description="Maximum distance (au)")
     v_rel: Optional[float] = Field(default=None, description="Relative velocity (km/s)")
     v_inf: Optional[float] = Field(default=None, description="V-infinity (km/s)")
-    t_sigma_f: Optional[str] = Field(default=None, description="Time-of-flight uncertainty (e.g. '< 00:01' or days)")
+    t_sigma_f: Optional[str] = Field(default=None, description="3-sigma time uncertainty as a formatted duration")
     body: Optional[str] = Field(default=None, description="Close-approach body")
     h: Optional[float] = Field(default=None, description="Absolute magnitude H")
     diameter: Optional[float] = Field(default=None, description="Diameter (km)")
@@ -127,6 +150,13 @@ class CloseApproach(BaseModel):
     moid: Optional[float] = Field(default=None, description="Earth MOID (au)")
     orbit_class: Optional[str] = Field(default=None, description="Orbit class type")
 
+    @field_validator("t_sigma_f", mode="before")
+    @classmethod
+    def parse_time_uncertainty(cls, value: Any) -> Optional[str]:
+        if value is None or value == "" or value == "_":
+            return None
+        return str(value)
+
     @field_validator("dist", "dist_min", "dist_max", "v_rel", "v_inf", "h", "diameter", "diameter_sigma", "moid", mode="before")
     @classmethod
     def parse_float_fields(cls, v: Any) -> Optional[float]:
@@ -136,13 +166,6 @@ class CloseApproach(BaseModel):
             return float(v)
         except (ValueError, TypeError):
             return None
-
-    @field_validator("t_sigma_f", mode="before")
-    @classmethod
-    def parse_t_sigma_f(cls, v: Any) -> Optional[str]:
-        if v is None or v == "" or v == "_":
-            return None
-        return str(v)
 
     @property
     def distance_au(self) -> Optional[float]:

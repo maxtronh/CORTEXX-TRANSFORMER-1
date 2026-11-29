@@ -1,8 +1,9 @@
 """NEO Analytics CLI tool using Typer and Rich."""
 
-import json
 from typing import Optional
+
 import typer
+from pydantic import ValidationError
 from rich.console import Console
 from rich.table import Table
 
@@ -105,24 +106,30 @@ def query_cad(
     dist_min: Optional[str] = typer.Option(None, "--dist-min", help="Minimum distance (e.g. '0.01', '5LD')"),
     dist_max: Optional[str] = typer.Option(None, "--dist-max", help="Maximum distance (e.g. '0.05', '10LD')"),
     body: Optional[str] = typer.Option("Earth", "--body", "-b", help="Close approach body"),
-    sort: Optional[str] = typer.Option(None, "--sort", help="Sort order (date, dist, v-rel, h)"),
+    sort: Optional[str] = typer.Option(
+        None, "--sort", help="Sort order (date, dist, dist-min, v-inf, v-rel, h, object; prefix '-' for descending)"
+    ),
     pha: bool = typer.Option(False, "--pha", help="Limit to PHAs"),
     nea: bool = typer.Option(False, "--nea", help="Limit to NEAs"),
     limit: int = typer.Option(10, "--limit", "-l", help="Max records to display"),
     json_output: bool = typer.Option(False, "--json", help="Output raw JSON"),
 ) -> None:
     """Query JPL Close Approach Data (CAD) API with filters."""
-    req = CADRequest(
-        des=des,
-        date_min=date_min,
-        date_max=date_max,
-        dist_min=dist_min,
-        dist_max=dist_max,
-        body=body,
-        sort=sort,  # type: ignore[arg-type]
-        pha=pha,
-        nea=nea,
-    )
+    try:
+        req = CADRequest(
+            des=des,
+            date_min=date_min,
+            date_max=date_max,
+            dist_min=dist_min,
+            dist_max=dist_max,
+            body=body,
+            sort=sort,
+            pha=pha,
+            nea=nea,
+            limit=limit,
+        )
+    except ValidationError as e:
+        raise typer.BadParameter(str(e)) from e
 
     with CADClient() as client:
         try:
@@ -167,7 +174,9 @@ def query_cad_earth(
     """Get upcoming Earth close approaches."""
     with CADClient() as client:
         try:
-            res = client.get_earth_approaches(date_min=date_min, date_max=date_max, dist_max=dist_max)
+            res = client.get_earth_approaches(
+                date_min=date_min, date_max=date_max, dist_max=dist_max, limit=limit
+            )
         except Exception as e:
             console.print(f"[bold red]API Error:[/bold red] {e}")
             raise typer.Exit(code=1)
@@ -208,7 +217,9 @@ def query_cad_object(
     """Get close approaches for a specific asteroid or comet."""
     with CADClient() as client:
         try:
-            res = client.get_object_approaches(des=des, date_min=date_min, date_max=date_max, dist_max=dist_max, body=body)
+            res = client.get_object_approaches(
+                des=des, date_min=date_min, date_max=date_max, dist_max=dist_max, body=body, limit=limit
+            )
         except Exception as e:
             console.print(f"[bold red]API Error:[/bold red] {e}")
             raise typer.Exit(code=1)

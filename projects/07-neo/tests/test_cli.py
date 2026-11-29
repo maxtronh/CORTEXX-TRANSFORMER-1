@@ -1,12 +1,13 @@
 """Tests for NEO Analytics CLI commands."""
 
+from unittest.mock import MagicMock, patch
+
 import pytest
-from unittest.mock import patch, MagicMock
 from typer.testing import CliRunner
 
 from neo_api.cli.main import app
-from neo_api.models.sbdb import SBDBResponse
 from neo_api.models.cad import CADResponse
+from neo_api.models.sbdb import SBDBResponse
 
 runner = CliRunner()
 
@@ -53,9 +54,10 @@ class TestCLI:
             mock_inst.get_earth_approaches.return_value = parsed
             MockClient.return_value = mock_inst
 
-            result = runner.invoke(app, ["cad-earth", "--dist-max", "10LD"])
+            result = runner.invoke(app, ["cad-earth", "--dist-max", "10LD", "--limit", "3"])
             assert result.exit_code == 0
             assert "2023 BU" in result.stdout
+            assert mock_inst.get_earth_approaches.call_args.kwargs["limit"] == 3
 
     def test_cad_object_query(self, cad_sample_response):
         parsed = CADResponse.model_validate(cad_sample_response)
@@ -65,6 +67,27 @@ class TestCLI:
             mock_inst.get_object_approaches.return_value = parsed
             MockClient.return_value = mock_inst
 
-            result = runner.invoke(app, ["cad-object", "433"])
+            result = runner.invoke(app, ["cad-object", "433", "--limit", "3"])
             assert result.exit_code == 0
             assert "Close Approaches for 433" in result.stdout
+            assert mock_inst.get_object_approaches.call_args.kwargs["limit"] == 3
+
+    def test_cad_query_forwards_limit_and_sort(self, cad_sample_response):
+        parsed = CADResponse.model_validate(cad_sample_response)
+        with patch("neo_api.cli.main.CADClient") as MockClient:
+            mock_inst = MagicMock()
+            mock_inst.__enter__.return_value = mock_inst
+            mock_inst.query.return_value = parsed
+            MockClient.return_value = mock_inst
+
+            result = runner.invoke(app, ["cad", "--limit", "3", "--sort=-dist"])
+
+        assert result.exit_code == 0
+        request = mock_inst.query.call_args.args[0]
+        assert request.to_query_params()["limit"] == "3"
+        assert request.to_query_params()["sort"] == "-dist"
+
+    def test_cad_query_rejects_invalid_sort(self):
+        result = runner.invoke(app, ["cad", "--sort", "not-a-sort-key"])
+        assert result.exit_code != 0
+        assert "Unsupported CAD sort key" in result.output

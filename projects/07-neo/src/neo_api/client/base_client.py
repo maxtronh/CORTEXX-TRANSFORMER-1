@@ -1,12 +1,11 @@
 """Base HTTP client for NEO Analytics API with timeouts, retries, and provenance tracking."""
 
-import json
 import time
 from typing import Any, Generic, Optional, TypeVar
 from urllib.parse import urljoin
 
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from .exceptions import (
     NEOAPIError,
@@ -74,14 +73,20 @@ class BaseClient(Generic[T]):
                 sig = data.get("signature", {})
                 if isinstance(sig, dict):
                     api_version = sig.get("version", "unknown")
-        except Exception:
-            pass
+        except ValueError as e:
+            if response.status_code in (200, 300):
+                raise NEOAPIParseError(
+                    f"API response is not valid JSON: {e}",
+                    raw_data=response.text,
+                    details={"status_code": response.status_code},
+                ) from e
+            data = None
 
         if response.status_code == 200:
             if response_model:
                 try:
                     return response_model.model_validate(data)
-                except Exception as e:
+                except ValidationError as e:
                     raise NEOAPIParseError(
                         f"Failed to parse API response: {e}",
                         raw_data=response.text,
@@ -92,7 +97,7 @@ class BaseClient(Generic[T]):
             if response_model:
                 try:
                     return response_model.model_validate(data)
-                except Exception as e:
+                except ValidationError as e:
                     raise NEOAPIParseError(
                         f"Failed to parse multiple choices response: {e}",
                         raw_data=response.text,
@@ -115,7 +120,7 @@ class BaseClient(Generic[T]):
             retry_after = None
             try:
                 retry_after = float(response.headers.get("Retry-After", "0"))
-            except Exception:
+            except (TypeError, ValueError):
                 pass
             raise NEOAPIRateLimitError(
                 "Rate limit exceeded",
@@ -156,7 +161,7 @@ class BaseClient(Generic[T]):
                     params=params,
                 )
                 return self._handle_response(response, response_model)
-            except httpx.TimeoutException as e:
+            except httpx.TimeoutException:
                 last_exception = NEOAPITimeoutError(
                     f"Request timeout after {self.timeout}s",
                     timeout=self.timeout,
@@ -169,14 +174,16 @@ class BaseClient(Generic[T]):
                 )
             except NEOAPIRateLimitError:
                 raise
+            except NEOAPIParseError:
+                raise
             except NEOAPIHTTPError as e:
                 if e.status_code >= 500 and attempt < self.max_retries:
                     last_exception = e
                 else:
                     raise
-            except Exception as e:
+            except httpx.RequestError as e:
                 last_exception = NEOAPIError(
-                    f"Unexpected error: {e}",
+                    f"Request error: {e}",
                     details={"attempt": attempt + 1, "url": url, "error_type": type(e).__name__},
                 )
 
