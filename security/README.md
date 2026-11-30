@@ -19,6 +19,12 @@ JSON results for the gate, development runtime, secret broker, audit collector,
 and provenance verification. The supply-chain implementation lives in the
 importable `supply_chain/` package.
 
+Run the Cline Gate Runner handoff scenarios with `python cline_gate_runner.py`.
+This entry point reuses the repository's fail-closed GateRunner and an explicit
+local-only policy stub; it evaluates demo requests but does not execute commands
+or contact OPA. Use the normal `GateRunner` with its OPA client for policy-backed
+decisions.
+
 This is a Python project; it does not define `npm run build` or `npm test`.
 
 ## Security boundaries

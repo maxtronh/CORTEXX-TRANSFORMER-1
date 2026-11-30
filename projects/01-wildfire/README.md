@@ -161,10 +161,11 @@ components, validation performed, and any remaining blockers. Never include cred
 - The project audit must remain **Conditional** until sufficient real sample evidence
   is obtained. MCD64A1 ingestion and independent perimeter validation remain future work.
 
-### Repository handoff
+### Earlier repository handoff
 
-During the prior verification, no commit or push was made. Existing staged NEO research
-changes were left untouched; subsequent Git operations are restricted to Wildfire paths.
+At the time of the initial verification, no commit or push had been made. The Wildfire
+implementation and handoff were later pushed in commit `c061cae`; the pre-existing
+Security components were pushed in commit `668bad8`. These are historical handoff notes.
 
 ## Related Cline Security-module update — 2026-12-01
 
@@ -211,11 +212,27 @@ saved to the listed files. Their presence and behavior were not independently ve
 | SCIP Graph | `code_intelligence\scip-graph\indexer.py` |
 | End-to-End Integration | `integration.py` |
 
-Cline also reported that this Downloads folder is not a Git repository and that
-`yugwardhan`'s `DATA_AUDIT.md` is partially filled. These claims were not independently
-checked. Cline asked whether to save the MicroVM Runtime source, proceed with Secrets
-Broker implementation, or take another task; no such follow-up was performed here.
+Cline also reported that `yugwardhan`'s `DATA_AUDIT.md` is partially filled; that claim
+was not independently checked. At the time of this initial report, the Cline feature,
+test, and source-availability statements above had not been independently verified.
 
-No Security-module source was copied into or changed in this Wildfire repository. Treat
-all Cline feature, test, and source-availability statements above as reported rather than
-verified evidence until those files and tests are reviewed in the separate project.
+### Cline Gate Runner follow-up — 2026-12-02
+
+The reported Downloads folder was inspected. It is not a Git repository, and only the
+Gate Runner file was present among the eight reported module paths; the other seven
+source files were unavailable to import or push. The downloaded Gate Runner differs
+from this repository's existing implementation and was not copied verbatim. Review
+found that the downloaded file's OPA policy method is a local stub, so the report's
+"OPA governance integration" was not independently confirmed as a live OPA integration.
+
+Instead, `security/cline_gate_runner.py` was added as a local handoff demo that reuses
+the repository's existing GateRunner and a static demo policy. It evaluates three
+scenarios (allowed process permission, denied privileged permission, and denied
+outbound-network permission); it does not execute the example commands or contact OPA.
+The security test suite passed (32 tests), Ruff passed, and the built wheel includes the
+new adapter. These results validate the adapter and existing security tests, not the
+missing Cline modules or a live OPA service.
+
+The adapter and its follow-up verification are a separate Security change, not part of
+the Wildfire application. No live FIRMS query was made. Record the Security commit and
+push result here once that separate change is published.

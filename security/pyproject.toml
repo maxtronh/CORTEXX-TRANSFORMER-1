@@ -15,6 +15,7 @@ dev = ["pytest>=8.0", "ruff>=0.6"]
 [tool.setuptools]
 py-modules = [
     "demo_pipeline",
+    "cline_gate_runner",
     "ebpf_auditor",
     "gate_runner",
     "microvm_runtime",
