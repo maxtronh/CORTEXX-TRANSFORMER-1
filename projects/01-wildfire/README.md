@@ -235,4 +235,4 @@ missing Cline modules or a live OPA service.
 
 The adapter and its follow-up verification are a separate Security change, not part of
 the Wildfire application. No live FIRMS query was made. Record the Security commit and
-push result here once that separate change is published.
+push result: commit `aef470a` was published to `origin/feat/security-components`.
