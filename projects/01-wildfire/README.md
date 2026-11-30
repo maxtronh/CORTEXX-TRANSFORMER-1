@@ -216,7 +216,7 @@ Cline also reported that `yugwardhan`'s `DATA_AUDIT.md` is partially filled; tha
 was not independently checked. At the time of this initial report, the Cline feature,
 test, and source-availability statements above had not been independently verified.
 
-### Cline Gate Runner follow-up — 2026-12-02
+### Cline Gate Runner follow-up — 2026-12-01
 
 The reported Downloads folder was inspected. It is not a Git repository, and only the
 Gate Runner file was present among the eight reported module paths; the other seven
@@ -234,5 +234,6 @@ new adapter. These results validate the adapter and existing security tests, not
 missing Cline modules or a live OPA service.
 
 The adapter and its follow-up verification are a separate Security change, not part of
-the Wildfire application. No live FIRMS query was made. Record the Security commit and
-push result: commit `aef470a` was published to `origin/feat/security-components`.
+the Wildfire application. No live FIRMS query was made. The adapter was published in
+commit `aef470a`; this handoff-log correction was published in `bff1c71`. Both commits
+are on `origin/feat/security-components`, whose latest commit is `bff1c71`.
