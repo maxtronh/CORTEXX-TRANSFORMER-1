@@ -58,4 +58,5 @@ Add geospatial dependencies only when required by the selected dataset: `rasteri
 - `data_registry/` — central dataset inventory.
 - `projects/` — project briefs and technical specifications.
 - `shared/` — common ingestion, geospatial, preprocessing and evaluation code.
+- `security/` — defensive execution-gate, runtime-adapter, secret-broker, audit and provenance prototypes; see `security/README.md` for limitations.
 - `submissions/` — individual research and data-audit submissions.
