@@ -243,4 +243,5 @@ the built wheel includes the new modules. These results verify the tracked imple
 and tests; they do not verify the unavailable Cline source files or a live OPA service.
 
 These Security changes are separate from the Wildfire application. No live FIRMS query
-was made. Record the Security implementation and handoff commits after publishing them.
+was made. The implementation and handoff updates were published in commit `80954d0` to
+`origin/feat/security-components`.
