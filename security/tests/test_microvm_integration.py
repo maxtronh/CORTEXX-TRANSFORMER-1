@@ -23,6 +23,11 @@ def test_offline_demo_shows_allow_deny_and_explicit_security_limits():
     assert result["event_audit_report"]["observation_only"] is True
     assert result["event_audit_report"]["processed_count"] == 2
     assert result["event_audit_report"]["run_id"] == "offline-demo"
+    assert result["mutation_candidates"] == 1
+    assert result["simulated_fault_triggered"] is True
+    assert result["code_index_files"] == 1
+    assert result["code_index_symbols"] == 3
+    assert result["code_index_references"] == 1
     assert result["provenance_digest"] == hashlib.sha256(
         result["demo_process_output"].encode("utf-8")
     ).hexdigest()

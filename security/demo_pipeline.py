@@ -8,11 +8,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+from code_intelligence.scip_graph import PythonSourceIndexer
 from ebpf_auditor import EBPFEventAuditor
 from gate_runner import Decision, GateDecisionRequest, GateRunner, Permission, StaticPolicyClient
 from microvm_runtime import FakeMicroVMAdapter, MicroVMConfig, MicroVMResult, MicroVMStatus
 from secrets_broker import SecretsBroker
 from supply_chain.slsa_provenance import BuildInputs, SLSAProvenanceGenerator
+from verification.mutation_chaos import ChaosFaultInjector, MutationHarness
 
 
 def run_demo() -> dict[str, object]:
@@ -61,9 +63,23 @@ def run_demo() -> dict[str, object]:
 
     auditor = EBPFEventAuditor(secret_values=(secret_value,))
     auditor.start(request.run_id)
+    mutation_source = "def is_positive(value):\n    return value > 0\n"
+    mutation_candidates = MutationHarness().generate_mutations(mutation_source)
+    fault_injector = ChaosFaultInjector({"demo.dependency.timeout"})
+    simulated_fault_triggered = fault_injector.trigger("demo.dependency.timeout")
     process_result: MicroVMResult | None = None
     try:
         with tempfile.TemporaryDirectory(prefix="cortexx-demo-") as directory:
+            index_sample = Path(directory, "index_sample.py")
+            index_sample.write_text(
+                "def entrypoint():\n"
+                "    return helper()\n"
+                "\n"
+                "def helper():\n"
+                "    return 1\n",
+                encoding="utf-8",
+            )
+            code_index = PythonSourceIndexer().index(directory)
             runtime = FakeMicroVMAdapter()
             vm_id = runtime.create_vm(
                 MicroVMConfig(
@@ -137,6 +153,11 @@ def run_demo() -> dict[str, object]:
         ),
         "unsigned_provenance_valid": unsigned_verification["valid"],
         "unsigned_provenance_errors": unsigned_verification["errors"],
+        "mutation_candidates": len(mutation_candidates),
+        "simulated_fault_triggered": simulated_fault_triggered,
+        "code_index_files": code_index.files_indexed,
+        "code_index_symbols": len(code_index.symbols),
+        "code_index_references": len(code_index.references),
         "gate_audit_entries": len(audit_entries),
     }
 

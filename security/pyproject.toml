@@ -18,12 +18,13 @@ py-modules = [
     "cline_gate_runner",
     "ebpf_auditor",
     "gate_runner",
+    "integration",
     "microvm_runtime",
     "secrets_broker",
 ]
 
 [tool.setuptools.packages.find]
-include = ["supply_chain*"]
+include = ["code_intelligence*", "supply_chain*", "verification*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

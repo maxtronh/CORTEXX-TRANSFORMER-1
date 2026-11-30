@@ -220,20 +220,27 @@ test, and source-availability statements above had not been independently verifi
 
 The reported Downloads folder was inspected. It is not a Git repository, and only the
 Gate Runner file was present among the eight reported module paths; the other seven
-source files were unavailable to import or push. The downloaded Gate Runner differs
-from this repository's existing implementation and was not copied verbatim. Review
-found that the downloaded file's OPA policy method is a local stub, so the report's
-"OPA governance integration" was not independently confirmed as a live OPA integration.
+source files were unavailable to import or push. The tracked Security project already
+contained implementations for the MicroVM runtime, secrets broker, eBPF event auditor,
+SLSA provenance, and an offline integration demo, so duplicate copies were not added.
+The downloaded Gate Runner differs from this repository's existing implementation and
+was not copied verbatim. Review found that the downloaded file's OPA policy method is a
+local stub, so the report's "OPA governance integration" was not confirmed as live.
 
 Instead, `security/cline_gate_runner.py` was added as a local handoff demo that reuses
 the repository's existing GateRunner and a static demo policy. It evaluates three
 scenarios (allowed process permission, denied privileged permission, and denied
 outbound-network permission); it does not execute the example commands or contact OPA.
-The security test suite passed (32 tests), Ruff passed, and the built wheel includes the
-new adapter. These results validate the adapter and existing security tests, not the
-missing Cline modules or a live OPA service.
+The previously absent capabilities were implemented in the tracked Security project:
+`security/verification/mutation_chaos.py` provides bounded token mutations and named,
+one-shot in-memory fault signals; `security/code_intelligence/scip_graph/indexer.py`
+builds a bounded Python AST symbol graph without executing source; and
+`security/integration.py` exposes the offline end-to-end demo. The graph is CORTEXX JSON,
+not a protobuf-compatible SCIP index, and call resolution is heuristic.
 
-The adapter and its follow-up verification are a separate Security change, not part of
-the Wildfire application. No live FIRMS query was made. The adapter was published in
-commit `aef470a`; this handoff-log correction was published in `bff1c71`. Both commits
-are on `origin/feat/security-components`, whose latest commit is `bff1c71`.
+The Security test suite passed (41 tests), Ruff passed, the integration demo passed, and
+the built wheel includes the new modules. These results verify the tracked implementations
+and tests; they do not verify the unavailable Cline source files or a live OPA service.
+
+These Security changes are separate from the Wildfire application. No live FIRMS query
+was made. Record the Security implementation and handoff commits after publishing them.
