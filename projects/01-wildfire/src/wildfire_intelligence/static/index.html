@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101619">
+    <title>CORTEXX | Wildfire Intelligence</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    >
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="CORTEXX Wildfire Intelligence home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>
+          <strong>CORTEXX</strong>
+          <small>WILDFIRE INTELLIGENCE</small>
+        </span>
+      </a>
+      <div class="topbar-status">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="api-status">Checking API</span>
+        <span class="status-divider" aria-hidden="true"></span>
+        <span class="observation-badge">SATELLITE OBSERVATIONS · NOT A FORECAST</span>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <aside class="control-panel" aria-label="Data and map controls">
+        <div class="panel-heading">
+          <div class="eyebrow">DATA EXPLORER</div>
+          <h1>Fire observations</h1>
+          <p>Query NASA FIRMS active-fire detections for a bounded area and date range.</p>
+        </div>
+
+        <form id="query-form">
+          <label for="source">Satellite product</label>
+          <select id="source" name="source">
+            <option value="VIIRS_NOAA20_NRT">VIIRS · NOAA-20 · Near real-time</option>
+            <option value="VIIRS_NOAA21_NRT">VIIRS · NOAA-21 · Near real-time</option>
+            <option value="VIIRS_SNPP_NRT">VIIRS · Suomi-NPP · Near real-time</option>
+            <option value="MODIS_NRT">MODIS · Near real-time</option>
+            <option value="VIIRS_NOAA20_SP">VIIRS · NOAA-20 · Science quality</option>
+            <option value="VIIRS_NOAA21_SP">VIIRS · NOAA-21 · Science quality</option>
+            <option value="VIIRS_SNPP_SP">VIIRS · Suomi-NPP · Science quality</option>
+            <option value="MODIS_SP">MODIS · Science quality</option>
+          </select>
+
+          <fieldset class="bounds">
+            <legend>Geographic bounds</legend>
+            <label for="north">North latitude</label>
+            <input id="north" name="north" type="number" min="-90" max="90" step="any" value="42" required>
+            <div class="coordinate-row">
+              <div>
+                <label for="west">West longitude</label>
+                <input id="west" name="west" type="number" min="-180" max="180" step="any" value="-125" required>
+              </div>
+              <div>
+                <label for="east">East longitude</label>
+                <input id="east" name="east" type="number" min="-180" max="180" step="any" value="-119" required>
+              </div>
+            </div>
+            <label for="south">South latitude</label>
+            <input id="south" name="south" type="number" min="-90" max="90" step="any" value="32" required>
+          </fieldset>
+
+          <div class="coordinate-row">
+            <div>
+              <label for="start-date">Start date (optional)</label>
+              <input id="start-date" name="start_date" type="date">
+            </div>
+            <div>
+              <label for="days">Days (max 5)</label>
+              <input id="days" name="days" type="number" min="1" max="5" value="1" required>
+            </div>
+          </div>
+
+          <button id="refresh-button" class="primary-button" type="submit">
+            <span aria-hidden="true">↻</span>
+            <span>Fetch observations</span>
+          </button>
+        </form>
+
+        <div class="filter-block">
+          <label for="confidence">Confidence filter</label>
+          <select id="confidence">
+            <option value="">All confidence levels</option>
+            <option value="high">High</option>
+            <option value="nominal">Nominal</option>
+            <option value="low">Low</option>
+          </select>
+          <div class="coordinate-row date-filters">
+            <div>
+              <label for="filter-start">From</label>
+              <input id="filter-start" type="date">
+            </div>
+            <div>
+              <label for="filter-end">To</label>
+              <input id="filter-end" type="date">
+            </div>
+          </div>
+          <button id="apply-filters" class="secondary-button" type="button">Apply filters</button>
+        </div>
+
+        <div class="panel-note">
+          <strong>Interpretation</strong>
+          <p>Each point is a satellite detection, not a confirmed incident, fire perimeter, or prediction. Clouds and satellite overpasses can affect detection coverage.</p>
+        </div>
+      </aside>
+
+      <section class="workspace" aria-label="Wildfire observation dashboard">
+        <div class="metrics-row" aria-live="polite">
+          <article class="metric-card">
+            <span class="metric-label">OBSERVATIONS</span>
+            <strong id="metric-observations">—</strong>
+            <small>filtered detections</small>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">MEAN FRP</span>
+            <strong id="metric-frp">—</strong>
+            <small>MW · reported values only</small>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">OBSERVATION CLUSTERS</span>
+            <strong id="metric-clusters">—</strong>
+            <small>nearby points · DBSCAN</small>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">DATA QUALITY</span>
+            <strong id="metric-rejected">—</strong>
+            <small>rows rejected during parsing</small>
+          </article>
+        </div>
+
+        <div class="map-card">
+          <div class="map-heading">
+            <div>
+              <span class="eyebrow">GEOGRAPHIC VIEW</span>
+              <h2>Active-fire detections</h2>
+            </div>
+            <div class="map-legend" aria-label="Confidence legend">
+              <span><i class="legend-dot high"></i>High</span>
+              <span><i class="legend-dot nominal"></i>Nominal</span>
+              <span><i class="legend-dot low"></i>Low / unknown</span>
+            </div>
+          </div>
+          <div id="map" role="application" aria-label="Map of FIRMS active-fire observation points"></div>
+          <div id="empty-state" class="map-empty">
+            <span class="empty-icon" aria-hidden="true">⌖</span>
+            <strong>No observation set loaded</strong>
+            <span>Choose a bounded query and fetch observations to populate this map.</span>
+          </div>
+          <div class="map-footer">
+            <span id="query-summary">Awaiting a FIRMS query</span>
+            <span>Map tiles © OpenStreetMap contributors</span>
+          </div>
+        </div>
+
+        <div class="lower-grid">
+          <section class="data-card">
+            <div class="card-title-row">
+              <div>
+                <span class="eyebrow">TIME SERIES</span>
+                <h2>Detections by day</h2>
+              </div>
+              <span class="unit-label">observations / UTC day</span>
+            </div>
+            <div id="timeline" class="timeline" aria-live="polite">
+              <p class="muted">Timeline appears after a successful query.</p>
+            </div>
+          </section>
+          <section class="data-card export-card">
+            <div>
+              <span class="eyebrow">DATA ACCESS</span>
+              <h2>Export filtered records</h2>
+              <p>Download the current observation set for further analysis.</p>
+            </div>
+            <div class="export-actions">
+              <a id="export-csv" class="secondary-button disabled" href="/api/v1/export/csv" aria-disabled="true">Download CSV</a>
+              <a id="export-geojson" class="secondary-button disabled" href="/api/v1/export/geojson" aria-disabled="true">Download GeoJSON</a>
+            </div>
+            <p class="source-note">NASA FIRMS data access requires a server-side MAP_KEY. Do not put that key in this browser.</p>
+          </section>
+        </div>
+
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="/dashboard.js" defer></script>
+  </body>
+</html>

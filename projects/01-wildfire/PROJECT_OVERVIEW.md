@@ -1,112 +1,81 @@
-# PROJECT_OVERVIEW.md — Wildfire Intelligence
+# Wildfire Intelligence — Project Overview
 
-## Project Mission
+## Mission
 
-To map active-fire observation patterns and historical fire activity using NASA FIRMS MODIS/VIIRS data, supporting environmental researchers and emergency responders in understanding fire occurrence patterns and distribution.
+Provide a reproducible way to explore NASA FIRMS active-fire observations over a
+user-selected geographic area and short date range. Outputs are satellite observations
+and descriptive indicators—not confirmed fire perimeters or forecasts.
 
-## Real-World Problem
+## Users and use
 
-Wildfire monitoring and analysis require reliable, timely observations of active fire locations. NASA FIRMS provides near-real-time active-fire detections, but these are observations, not forecasts of fire spread. Understanding fire distribution, frequency, and radiative power is essential for environmental science and emergency response planning.
+The prototype is intended for environmental researchers and technical reviewers who
+need to inspect observation locations, sensor metadata, confidence categories, reported
+Fire Radiative Power (FRP), daily counts, and spatial groupings. It is not an operational
+emergency-response product.
 
-## Expected Users
+## Current implementation
 
-- Environmental researchers studying fire ecology and climate impacts
-- Emergency responders and fire management agencies
-- Policy makers developing fire risk mitigation strategies
-- Academic researchers in geospatial ecology
+| Component | Status |
+|---|---|
+| FIRMS Area API client | Implemented with bounded product/area/date queries, retry, caching, response-size limit, and CSV normalization |
+| Observation contracts | Implemented with coordinate and UTC-time validation |
+| Descriptive analysis | Implemented: confidence/source counts, daily counts, FRP summaries, date filtering, and haversine DBSCAN clusters |
+| FastAPI service | Implemented with refresh, observation, summary, timeline, cluster, and export routes |
+| Web dashboard | Implemented as a static dark map dashboard; markers render only returned API observations |
+| SQLite persistence | Implemented for query metadata and normalized observations when `WILDFIRE_DB_PATH` is configured; latest query is restored on restart |
+| MCD64A1 burned-area ingestion | Not implemented |
+| Live NASA retrieval | Not verified; no `FIRMS_MAP_KEY` is configured in the current environment |
+| Independent perimeter validation | Not completed |
+| Predictive modeling / spread forecast | Not implemented and outside the current scope |
 
-## Project Owner
+Focused automated tests use a synthetic CSV fixture and stubbed responses. Passing these
+tests verifies code behavior under those fixtures; it does not establish a successful
+NASA retrieval, scientific validation, or operational readiness.
 
-**Yugwardhan**
+## Inputs and outputs
 
-## Input and Output
+**Inputs:** FIRMS product identifier, bounding box, one-to-five-day interval, and
+optional starting date. The backend requires a `FIRMS_MAP_KEY` environment variable.
 
-### Input
+**Outputs:** normalized point observations, descriptive summaries, UTC daily counts,
+nearby-observation clusters, and CSV/GeoJSON exports. The word “cluster” refers only to
+spatially grouped observations and does not mean a verified fire incident.
 
-- NASA FIRMS MODIS/VIIRS active fire detections
-- Geographic bounding box and date range
-- Fire confidence levels and FRP (Fire Radiative Power) values where provided
+## Scientific boundaries
 
-### Output
+- Active-fire detections are point observations at satellite acquisition times.
+- A detection does not define a fire perimeter or prove that an incident is ongoing.
+- Cloud cover, satellite overpass timing, sensor resolution, and product processing
+  affect detection coverage and confidence.
+- FRP summaries include only values reported by the selected product; summed FRP is
+  not a perimeter size or total fire energy estimate.
+- No spread estimate, risk forecast, or causal attribution is generated.
+- Independent reference perimeters and product-specific validation are still required
+  for any future evaluation claims.
 
-- Spatial polygons of fire perimeters with associated confidence levels
-- Fire radiative power (FRP) values per detection
-- Temporal fire frequency analysis per region
-- Mapped fire distribution patterns
+## Architecture
 
-## Scope and Boundaries
+```text
+Browser dashboard
+    │ bounded query / filters
+    ▼
+FastAPI service ── FIRMS_MAP_KEY (server environment)
+    │                       │
+    ▼                       ▼
+Analysis and exports     NASA FIRMS Area API
+    │
+    └── optional SQLite store (WILDFIRE_DB_PATH)
+```
 
-### Scope
+The service is unauthenticated and is intended for local development only. It must not
+be exposed publicly until authentication, rate limiting, production secret management,
+and deployment-grade data retention and backup policies are added. The dashboard loads
+its Leaflet library and OpenStreetMap tiles from public services; their usage policies
+apply.
 
-- Active-fire detection mapping using NASA FIRMS data
-- Historical fire activity analysis for selected periods
-- Spatial and temporal pattern analysis
-- Confidence-based filtering and quality assessment
+## References
 
-### Boundaries
-
-- Active-fire detections are observations, not fire-spread forecasts
-- Do not present experimental outputs as official NASA products
-- Do not infer fire spread or future fire behavior from detections
-- Data limited to NRT (near-real-time) and science product timeframes
-
-## Current Implementation Status
-
-- **Dataset Audit**: Completed — NASA FIRMS MODIS/VIIRS active fire detections (see submissions/wildfire-intelligence.md)
-- **Feasibility Verdict**: GO — data supports fire observation mapping prototype
-- **API Client**: Not yet implemented (planned for future wave)
-- **Baseline Prototype**: Not yet implemented (planned for future wave)
-- **Status**: Dataset feasibility audited; ready for baseline prototype development
-
-## Scientific Problem (Detailed)
-
-To map the spatial and temporal distribution of active-fire observations derived from NASA satellite sensors (MODIS and VIIRS). The problem distinguishes between:
-- **Observation**: What the satellite detected (active fire pixel)
-- **Indicator**: Derived metrics (fire frequency, mean FRP, confidence levels)
-- **Model Estimate**: Any predictive model outputs (not yet implemented)
-- **Forecast**: Future fire spread predictions (not part of this project)
-
-The project focuses on observation and indicator data, not forecast or model estimation.
-
-## Problem Statement (Existing)
-
-*To be finalized after scientific and user-need research.*
-
-*Currently: Active-fire observation mapping and historical activity analysis using NASA FIRMS MODIS/VIIRS data.*
-
-## Intended Output (Existing)
-
-*To be finalized; clearly distinguish observation, indicator, model estimate and forecast.*
-
-*Currently: Mapped fire perimeters with confidence levels, FRP values, and temporal fire frequency analysis.*
-
-## First Task (Existing)
-
-Complete the dataset audit in `../../submissions/DATA_AUDIT_TEMPLATE.md` and update `../../data_registry/DATASET_REGISTER.csv`.
-
-*Completed: Dataset audit submitted and DATASET_REGISTER.csv updated.*
-
-## Validation (Existing)
-
-Identify independent reference data before training any predictive model.
-
-*Completed: Independent fire perimeter records identified as reference data.*
-
-## Key Datasets
-
-| Provider | Dataset/Product | Temporal Coverage | Spatial Resolution |
-|----------|----------------|-------------------|-------------------|
-| NASA FIRMS | MODIS/VIIRS active fire detections | Daily (NRT), 16-day (science) | 1 km (MODIS), 375 m (VIIRS) |
-
-## Risks and Limitations (Existing)
-
-- Active-fire detections are observations, not fire-spread forecasts
-- Cloud cover reduces detection capability
-- NRT data has lower quality than science-quality products
-- Spatial bias toward detected fires (cloud cover, satellite overpass constraints)
-
-## References (Existing)
-
-- NASA FIRMS: https://firms.modaps.eosdis.nasa.gov/
-- MODIS product: https://lpdaac.usgs.gov/products/mod13q1v061/
-- VIIRS product: https://firms.modaps.eosdis.nasa.gov/
+- NASA FIRMS: <https://firms.modaps.eosdis.nasa.gov/>
+- FIRMS Area API documentation: <https://firms.modaps.eosdis.nasa.gov/api/area/>
+- NASA MCD64A1 burned-area product: <https://lpdaac.usgs.gov/products/mcd64a1v061/>
+- Dataset audit: [submissions/wildfire-intelligence.md](../../submissions/wildfire-intelligence.md)
