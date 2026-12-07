@@ -1,9 +1,9 @@
 """SBDB API Client for JPL Small-Body Database."""
 
-from typing import Any, Optional
+from typing import Any
 
-from .base_client import BaseClient
 from ..models.sbdb import SBDBObject, SBDBRequest, SBDBResponse
+from .base_client import BaseClient
 
 
 class SBDBClient(BaseClient[SBDBResponse]):
@@ -42,7 +42,7 @@ class SBDBClient(BaseClient[SBDBResponse]):
         response.request_params = params
         return response
 
-    def get_object(self, sstr: str, **kwargs: Any) -> Optional[SBDBObject]:
+    def get_object(self, sstr: str, **kwargs: Any) -> SBDBObject | None:
         """Get object by designation, SPK-ID, or name."""
         req = SBDBRequest(sstr=sstr, **kwargs)
         res = self.query(req)

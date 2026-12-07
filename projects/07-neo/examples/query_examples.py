@@ -8,8 +8,8 @@ _SRC_PATH = Path(__file__).resolve().parent.parent / "src"
 if str(_SRC_PATH) not in sys.path:
     sys.path.insert(0, str(_SRC_PATH))
 
-from neo_api.client.sbdb_client import SBDBClient
 from neo_api.client.cad_client import CADClient
+from neo_api.client.sbdb_client import SBDBClient
 
 
 def example_sbdb_basic():

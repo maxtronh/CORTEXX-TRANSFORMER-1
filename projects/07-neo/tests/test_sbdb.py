@@ -1,12 +1,14 @@
 """Unit tests for SBDB client."""
 
-import pytest
-from unittest.mock import patch, MagicMock
-import httpx
+from unittest.mock import MagicMock, patch
 
+import httpx
+import pytest
+from pydantic import ValidationError
+
+from neo_api.client.exceptions import NEOAPIHTTPError
 from neo_api.client.sbdb_client import SBDBClient
-from neo_api.client.exceptions import NEOAPIHTTPError, NEOAPIError
-from neo_api.models.sbdb import SBDBResponse, SBDBRequest
+from neo_api.models.sbdb import SBDBResponse
 
 
 @pytest.mark.offline
@@ -26,6 +28,10 @@ class TestSBDBClient:
             assert res.object is not None
             assert res.object.name == "Eros"
             assert res.request_params == {"sstr": "433"}
+
+    def test_query_rejects_rows_with_mismatched_field_counts(self):
+        with pytest.raises(ValidationError):
+            SBDBResponse(fields=["des"], data=[["433", "unexpected"]])
 
     def test_get_with_physical(self, sbdb_sample_response):
         client = SBDBClient()

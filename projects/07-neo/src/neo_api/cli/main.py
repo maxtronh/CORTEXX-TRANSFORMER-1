@@ -1,6 +1,5 @@
 """NEO Analytics CLI tool using Typer and Rich."""
 
-from typing import Optional
 
 import typer
 from pydantic import ValidationError
@@ -22,10 +21,10 @@ console = Console()
 
 @app.command("sbdb")
 def query_sbdb(
-    des: Optional[str] = typer.Option(None, "--des", "-d", help="Object designation (e.g. '433', '2015 AB')"),
-    name: Optional[str] = typer.Option(None, "--name", "-n", help="Object name (e.g. 'Eros', 'Apophis')"),
-    sstr: Optional[str] = typer.Option(None, "--sstr", "-s", help="Generic search string"),
-    spk: Optional[int] = typer.Option(None, "--spk", help="Object SPK-ID"),
+    des: str | None = typer.Option(None, "--des", "-d", help="Object designation (e.g. '433', '2015 AB')"),
+    name: str | None = typer.Option(None, "--name", "-n", help="Object name (e.g. 'Eros', 'Apophis')"),
+    sstr: str | None = typer.Option(None, "--sstr", "-s", help="Generic search string"),
+    spk: int | None = typer.Option(None, "--spk", help="Object SPK-ID"),
     phys: bool = typer.Option(False, "--phys/--no-phys", help="Include physical parameters"),
     ca: bool = typer.Option(False, "--ca/--no-ca", help="Include close approach data"),
     sentry: bool = typer.Option(False, "--sentry/--no-sentry", help="Include Sentry impact risk data"),
@@ -35,7 +34,7 @@ def query_sbdb(
     search_target = des or name or sstr
     if not search_target and spk is None:
         console.print("[bold red]Error:[/bold red] Please specify an object via --des, --name, --sstr, or --spk.")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from None
 
     req = SBDBRequest(
         sstr=search_target,
@@ -51,7 +50,7 @@ def query_sbdb(
             res = client.query(req)
         except Exception as e:
             console.print(f"[bold red]API Error:[/bold red] {e}")
-            raise typer.Exit(code=1)
+            raise typer.Exit(code=1) from None
 
     if json_output:
         console.print_json(res.model_dump_json(exclude_none=True))
@@ -59,7 +58,7 @@ def query_sbdb(
 
     obj = res.object
     if not obj:
-        console.print(f"[yellow]No object data found in SBDB response.[/yellow]")
+        console.print("[yellow]No object data found in SBDB response.[/yellow]")
         return
 
     table = Table(title=f"SBDB Object: {obj.fullname or obj.name or search_target}", border_style="cyan")
@@ -100,13 +99,13 @@ def query_sbdb(
 
 @app.command("cad")
 def query_cad(
-    des: Optional[str] = typer.Option(None, "--des", "-d", help="Object designation"),
-    date_min: Optional[str] = typer.Option(None, "--date-min", help="Earliest approach date (e.g. '2024-01-01', 'now')"),
-    date_max: Optional[str] = typer.Option(None, "--date-max", help="Latest approach date (e.g. '2025-01-01', '+60')"),
-    dist_min: Optional[str] = typer.Option(None, "--dist-min", help="Minimum distance (e.g. '0.01', '5LD')"),
-    dist_max: Optional[str] = typer.Option(None, "--dist-max", help="Maximum distance (e.g. '0.05', '10LD')"),
-    body: Optional[str] = typer.Option("Earth", "--body", "-b", help="Close approach body"),
-    sort: Optional[str] = typer.Option(
+    des: str | None = typer.Option(None, "--des", "-d", help="Object designation"),
+    date_min: str | None = typer.Option(None, "--date-min", help="Earliest approach date (e.g. '2024-01-01', 'now')"),
+    date_max: str | None = typer.Option(None, "--date-max", help="Latest approach date (e.g. '2025-01-01', '+60')"),
+    dist_min: str | None = typer.Option(None, "--dist-min", help="Minimum distance (e.g. '0.01', '5LD')"),
+    dist_max: str | None = typer.Option(None, "--dist-max", help="Maximum distance (e.g. '0.05', '10LD')"),
+    body: str | None = typer.Option("Earth", "--body", "-b", help="Close approach body"),
+    sort: str | None = typer.Option(
         None, "--sort", help="Sort order (date, dist, dist-min, v-inf, v-rel, h, object; prefix '-' for descending)"
     ),
     pha: bool = typer.Option(False, "--pha", help="Limit to PHAs"),
@@ -136,7 +135,7 @@ def query_cad(
             res = client.query(req)
         except Exception as e:
             console.print(f"[bold red]API Error:[/bold red] {e}")
-            raise typer.Exit(code=1)
+            raise typer.Exit(code=1) from None
 
     if json_output:
         console.print_json(res.model_dump_json(exclude_none=True))
@@ -179,7 +178,7 @@ def query_cad_earth(
             )
         except Exception as e:
             console.print(f"[bold red]API Error:[/bold red] {e}")
-            raise typer.Exit(code=1)
+            raise typer.Exit(code=1) from None
 
     if json_output:
         console.print_json(res.model_dump_json(exclude_none=True))
@@ -207,10 +206,10 @@ def query_cad_earth(
 @app.command("cad-object")
 def query_cad_object(
     des: str = typer.Argument(..., help="Object designation (e.g. '433', '99942')"),
-    date_min: Optional[str] = typer.Option(None, "--date-min", help="Start date (e.g. '2020-01-01')"),
-    date_max: Optional[str] = typer.Option(None, "--date-max", help="End date (e.g. '2030-12-31')"),
-    dist_max: Optional[str] = typer.Option(None, "--dist-max", help="Maximum distance"),
-    body: Optional[str] = typer.Option(None, "--body", help="Close approach body (default: all)"),
+    date_min: str | None = typer.Option(None, "--date-min", help="Start date (e.g. '2020-01-01')"),
+    date_max: str | None = typer.Option(None, "--date-max", help="End date (e.g. '2030-12-31')"),
+    dist_max: str | None = typer.Option(None, "--dist-max", help="Maximum distance"),
+    body: str | None = typer.Option(None, "--body", help="Close approach body (default: all)"),
     limit: int = typer.Option(10, "--limit", "-l", help="Number of records to display"),
     json_output: bool = typer.Option(False, "--json", help="Output raw JSON"),
 ) -> None:
@@ -222,7 +221,7 @@ def query_cad_object(
             )
         except Exception as e:
             console.print(f"[bold red]API Error:[/bold red] {e}")
-            raise typer.Exit(code=1)
+            raise typer.Exit(code=1) from None
 
     if json_output:
         console.print_json(res.model_dump_json(exclude_none=True))

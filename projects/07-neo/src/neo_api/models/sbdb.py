@@ -1,7 +1,8 @@
 """Pydantic v2 models for JPL SBDB API request and response."""
 
+import builtins
 from datetime import datetime
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -11,19 +12,19 @@ class SBDBRequest(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True)
 
-    sstr: Optional[str] = Field(
+    sstr: str | None = Field(
         default=None,
         description="Object search string: designation in various forms or case-insensitive name",
     )
-    spk: Optional[int] = Field(
+    spk: int | None = Field(
         default=None,
         description="Object SPK-ID (e.g., 2000433)",
     )
-    des: Optional[str] = Field(
+    des: str | None = Field(
         default=None,
         description="Object designation (e.g., '2015 AB', '141P', '73P-C', '1995 O1') or IAU number",
     )
-    neo: Optional[int] = Field(
+    neo: int | None = Field(
         default=None,
         ge=0,
         le=2,
@@ -35,8 +36,8 @@ class SBDBRequest(BaseModel):
     soln_epoch: bool = Field(default=False, alias="soln-epoch", description="Output orbit data at JPL orbit-solution epoch")
     cd_epoch: bool = Field(default=False, alias="cd-epoch", description="Add calendar date/time formatted epoch")
     cd_tp: bool = Field(default=False, alias="cd-tp", description="Add calendar date/time perihelion passage")
-    cov: Optional[Literal["mat", "vec", "src"]] = Field(default=None, description="Output orbital covariance")
-    nv_fmt: Optional[str] = Field(default=None, alias="nv-fmt", description="Output format for validity dates")
+    cov: Literal["mat", "vec", "src"] | None = Field(default=None, description="Output orbital covariance")
+    nv_fmt: str | None = Field(default=None, alias="nv-fmt", description="Output format for validity dates")
     phys_par: bool = Field(default=False, alias="phys-par", description="Include physical parameters in output")
     ca: bool = Field(default=False, description="Include close-approach data in output")
     sentry: bool = Field(default=False, description="Include Sentry impact risk data in output")
@@ -46,7 +47,7 @@ class SBDBRequest(BaseModel):
 
     @field_validator("sstr", "des", mode="before")
     @classmethod
-    def strip_strings(cls, v: Optional[str]) -> Optional[str]:
+    def strip_strings(cls, v: str | None) -> str | None:
         if v is not None:
             return v.strip()
         return v
@@ -98,29 +99,29 @@ class SBDBOrbit(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True, extra="ignore")
 
-    epoch: Optional[float] = None
-    epoch_cal: Optional[str] = None
-    e: Optional[float] = None
-    a: Optional[float] = None
-    q: Optional[float] = None
-    i: Optional[float] = None
-    om: Optional[float] = None
-    w: Optional[float] = None
-    ma: Optional[float] = None
-    n: Optional[float] = None
-    tp: Optional[float] = None
-    tp_cal: Optional[str] = None
-    per: Optional[float] = None
-    per_y: Optional[float] = None
-    moid: Optional[float] = None
-    moid_ld: Optional[float] = None
-    class_: Optional[str] = Field(default=None, alias="class")
-    not_valid_before: Optional[float] = None
-    not_valid_after: Optional[float] = None
+    epoch: float | None = None
+    epoch_cal: str | None = None
+    e: float | None = None
+    a: float | None = None
+    q: float | None = None
+    i: float | None = None
+    om: float | None = None
+    w: float | None = None
+    ma: float | None = None
+    n: float | None = None
+    tp: float | None = None
+    tp_cal: str | None = None
+    per: float | None = None
+    per_y: float | None = None
+    moid: float | None = None
+    moid_ld: float | None = None
+    class_: str | None = Field(default=None, alias="class")
+    not_valid_before: float | None = None
+    not_valid_after: float | None = None
 
     @field_validator("class_", mode="before")
     @classmethod
-    def parse_class(cls, v: Any) -> Optional[str]:
+    def parse_class(cls, v: Any) -> str | None:
         if isinstance(v, dict):
             return v.get("code") or v.get("name")
         return v
@@ -131,18 +132,18 @@ class SBDBPhysical(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True, extra="ignore")
 
-    h: Optional[float] = None
-    g: Optional[float] = None
-    albedo: Optional[float] = None
-    diam: Optional[float] = Field(default=None, alias="diameter")
-    diam_sigma: Optional[float] = None
-    rot_per: Optional[float] = None
-    gm: Optional[float] = None
-    bv: Optional[float] = None
-    spec_b: Optional[str] = None
-    spec_t: Optional[str] = None
-    mass: Optional[float] = None
-    density: Optional[float] = None
+    h: float | None = None
+    g: float | None = None
+    albedo: float | None = None
+    diam: float | None = Field(default=None, alias="diameter")
+    diam_sigma: float | None = None
+    rot_per: float | None = None
+    gm: float | None = None
+    bv: float | None = None
+    spec_b: str | None = None
+    spec_t: str | None = None
+    mass: float | None = None
+    density: float | None = None
 
 
 class SBDBCloseApproach(BaseModel):
@@ -150,28 +151,28 @@ class SBDBCloseApproach(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True, extra="ignore")
 
-    des: Optional[str] = None
-    cd: Optional[str] = None
-    dist: Optional[float] = None
-    dist_min: Optional[float] = None
-    dist_max: Optional[float] = None
-    v_rel: Optional[float] = None
-    v_inf: Optional[float] = None
-    sigma_t: Optional[float] = None
-    sigma_tf: Optional[str] = None
-    t_sigma_f: Optional[float] = None
-    body: Optional[str] = None
+    des: str | None = None
+    cd: str | None = None
+    dist: float | None = None
+    dist_min: float | None = None
+    dist_max: float | None = None
+    v_rel: float | None = None
+    v_inf: float | None = None
+    sigma_t: float | None = None
+    sigma_tf: str | None = None
+    t_sigma_f: float | None = None
+    body: str | None = None
 
     @field_validator("sigma_t", mode="before")
     @classmethod
-    def parse_sigma_t(cls, value: Any) -> Optional[float]:
+    def parse_sigma_t(cls, value: Any) -> float | None:
         if value is None or value in ("", "_"):
             return None
         return float(value)
 
     @field_validator("sigma_tf", mode="before")
     @classmethod
-    def parse_sigma_tf(cls, value: Any) -> Optional[str]:
+    def parse_sigma_tf(cls, value: Any) -> str | None:
         if value is None or value in ("", "_"):
             return None
         return str(value)
@@ -182,11 +183,11 @@ class SBDBSentry(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True, extra="ignore")
 
-    date: Optional[str] = None
-    ip: Optional[float] = None
-    ts: Optional[int] = None
-    ps: Optional[float] = None
-    sigma: Optional[float] = None
+    date: str | None = None
+    ip: float | None = None
+    ts: int | None = None
+    ps: float | None = None
+    sigma: float | None = None
 
 
 class SBDBDiscovery(BaseModel):
@@ -194,11 +195,11 @@ class SBDBDiscovery(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True, extra="ignore")
 
-    date: Optional[str] = None
-    location: Optional[str] = None
-    site: Optional[str] = None
-    who: Optional[str] = None
-    ref: Optional[str] = None
+    date: str | None = None
+    location: str | None = None
+    site: str | None = None
+    who: str | None = None
+    ref: str | None = None
 
 
 class SBDBObject(BaseModel):
@@ -206,22 +207,22 @@ class SBDBObject(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True, extra="ignore")
 
-    spkid: Optional[str] = None
-    fullname: Optional[str] = Field(default=None, alias="full_name")
-    pdes: Optional[str] = None
-    name: Optional[str] = None
-    neo: Optional[bool] = None
-    pha: Optional[bool] = None
-    dtype: Optional[str] = None
-    sats: Optional[int] = None
-    orbit: Optional[SBDBOrbit] = None
-    phys_par: Optional[SBDBPhysical] = None
-    close_approach: List[SBDBCloseApproach] = Field(default_factory=list)
-    sentry: List[SBDBSentry] = Field(default_factory=list)
-    discovery: Optional[SBDBDiscovery] = None
+    spkid: str | None = None
+    fullname: str | None = Field(default=None, alias="full_name")
+    pdes: str | None = None
+    name: str | None = None
+    neo: bool | None = None
+    pha: bool | None = None
+    dtype: str | None = None
+    sats: int | None = None
+    orbit: SBDBOrbit | None = None
+    phys_par: SBDBPhysical | None = None
+    close_approach: list[SBDBCloseApproach] = Field(default_factory=list)
+    sentry: list[SBDBSentry] = Field(default_factory=list)
+    discovery: SBDBDiscovery | None = None
 
     @property
-    def full_name(self) -> Optional[str]:
+    def full_name(self) -> str | None:
         return self.fullname
 
 
@@ -230,19 +231,19 @@ class SBDBResponse(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True, extra="allow")
 
-    signature: Dict[str, Any] = Field(default_factory=dict)
-    count: Optional[int] = None
-    fields: List[str] = Field(default_factory=list)
-    data: List[Any] = Field(default_factory=list)
-    object: Optional[SBDBObject] = None
-    list_: List[Dict[str, Any]] = Field(default_factory=list, alias="list")
+    signature: dict[str, Any] = Field(default_factory=dict)
+    count: int | None = None
+    fields: builtins.list[str] = Field(default_factory=list)
+    data: builtins.list[Any] = Field(default_factory=list)
+    object: SBDBObject | None = None
+    list_: builtins.list[dict[str, Any]] = Field(default_factory=list, alias="list")
 
     api_version: str = Field(default="unknown")
     request_timestamp: datetime = Field(default_factory=datetime.utcnow)
-    request_params: Dict[str, Any] = Field(default_factory=dict)
+    request_params: dict[str, Any] = Field(default_factory=dict)
 
     @property
-    def list(self) -> List[Dict[str, Any]]:
+    def list(self) -> list[dict[str, Any]]:
         return self.list_
 
     def model_post_init(self, __context: Any) -> None:
@@ -255,7 +256,7 @@ class SBDBResponse(BaseModel):
             if isinstance(first_entry, dict):
                 self.object = SBDBObject.model_validate(first_entry)
             elif isinstance(first_entry, (list, tuple)) and self.fields:
-                entry_dict = dict(zip(self.fields, first_entry))
+                entry_dict = dict(zip(self.fields, first_entry, strict=True))
                 self.object = SBDBObject.model_validate(entry_dict)
 
         # In live JPL API, 'orbit', 'phys_par', 'vi_data', 'ca_data' are top-level keys
@@ -265,7 +266,7 @@ class SBDBResponse(BaseModel):
             if self.object.phys_par is None and "phys_par" in extra:
                 raw_phys = extra["phys_par"]
                 if isinstance(raw_phys, list):
-                    phys_dict: Dict[str, Any] = {}
+                    phys_dict: dict[str, Any] = {}
                     for item in raw_phys:
                         if isinstance(item, dict):
                             pname = str(item.get("name", "")).lower()
@@ -293,7 +294,7 @@ class SBDBResponse(BaseModel):
             if (self.object.orbit is None or self.object.orbit.a is None) and "orbit" in extra:
                 raw_orbit = extra["orbit"]
                 if isinstance(raw_orbit, dict):
-                    orbit_dict: Dict[str, Any] = {}
+                    orbit_dict: dict[str, Any] = {}
                     for k in ("epoch", "moid", "moid_ld"):
                         if k in raw_orbit:
                             try:
@@ -321,7 +322,7 @@ class SBDBResponse(BaseModel):
                 if isinstance(raw_vi, dict) and "data" in raw_vi:
                     raw_vi = raw_vi["data"]
                 if isinstance(raw_vi, list):
-                    sentry_list: List[SBDBSentry] = []
+                    sentry_list: list[SBDBSentry] = []
                     for vi in raw_vi:
                         if isinstance(vi, dict):
                             sentry_list.append(SBDBSentry.model_validate(vi))
@@ -330,12 +331,12 @@ class SBDBResponse(BaseModel):
             # Parse close approach data
             if not self.object.close_approach and "ca_data" in extra:
                 raw_ca = extra["ca_data"]
-                ca_fields: List[str] = []
+                ca_fields: list[str] = []
                 if isinstance(raw_ca, dict):
                     ca_fields = raw_ca.get("fields", [])
                     raw_ca = raw_ca.get("data", [])
                 if isinstance(raw_ca, list):
-                    ca_list: List[SBDBCloseApproach] = []
+                    ca_list: list[SBDBCloseApproach] = []
                     for item in raw_ca:
                         if isinstance(item, dict):
                             ca_list.append(SBDBCloseApproach.model_validate(item))
@@ -353,6 +354,6 @@ class SBDBErrorResponse(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True, extra="ignore")
 
-    signature: Dict[str, Any] = Field(default_factory=dict)
+    signature: dict[str, Any] = Field(default_factory=dict)
     error: str = Field(default="")
     code: int = Field(default=0)

@@ -1,6 +1,6 @@
 """CAD API Client for JPL Close Approach Data."""
 
-from typing import Any, Optional
+from typing import Any
 
 from ..models.cad import CADRequest, CADResponse
 from .base_client import BaseClient
@@ -42,9 +42,9 @@ class CADClient(BaseClient[CADResponse]):
 
     def get_earth_approaches(
         self,
-        date_min: Optional[str] = None,
-        date_max: Optional[str] = None,
-        dist_max: Optional[str] = None,
+        date_min: str | None = None,
+        date_max: str | None = None,
+        dist_max: str | None = None,
         **kwargs: Any,
     ) -> CADResponse:
         """Query close approaches to Earth."""
@@ -60,9 +60,9 @@ class CADClient(BaseClient[CADResponse]):
     def get_object_approaches(
         self,
         des: str,
-        date_min: Optional[str] = None,
-        date_max: Optional[str] = None,
-        dist_max: Optional[str] = None,
+        date_min: str | None = None,
+        date_max: str | None = None,
+        dist_max: str | None = None,
         **kwargs: Any,
     ) -> CADResponse:
         """Query close approaches for a specific object."""
@@ -77,9 +77,9 @@ class CADClient(BaseClient[CADResponse]):
 
     def get_neo_approaches(
         self,
-        date_min: Optional[str] = None,
-        date_max: Optional[str] = None,
-        dist_max: Optional[str] = None,
+        date_min: str | None = None,
+        date_max: str | None = None,
+        dist_max: str | None = None,
         **kwargs: Any,
     ) -> CADResponse:
         """Query close approaches for Near-Earth Objects."""
@@ -94,9 +94,9 @@ class CADClient(BaseClient[CADResponse]):
 
     def get_pha_approaches(
         self,
-        date_min: Optional[str] = None,
-        date_max: Optional[str] = None,
-        dist_max: Optional[str] = None,
+        date_min: str | None = None,
+        date_max: str | None = None,
+        dist_max: str | None = None,
         **kwargs: Any,
     ) -> CADResponse:
         """Query close approaches for Potentially Hazardous Asteroids (PHAs)."""

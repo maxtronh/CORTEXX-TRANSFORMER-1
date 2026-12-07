@@ -29,6 +29,10 @@ class TestCADClient:
             assert res.count == 3
             assert len(res.close_approaches) == 3
 
+    def test_query_rejects_rows_with_mismatched_field_counts(self):
+        with pytest.raises(ValidationError):
+            CADResponse(fields=["des"], data=[["433", "unexpected"]])
+
     def test_get_earth_approaches(self, cad_sample_response):
         client = CADClient()
         mock_response = MagicMock(spec=httpx.Response)
@@ -74,7 +78,7 @@ class TestCADClient:
         mock_response.text = "{}"
 
         with patch.object(client._client, "request", return_value=mock_response) as mock_req:
-            res = client.get_object_approaches("433", date_min="2020-01-01", dist_max="0.3")
+            client.get_object_approaches("433", date_min="2020-01-01", dist_max="0.3")
             mock_req.assert_called_once()
             _, kwargs = mock_req.call_args
             assert kwargs["params"]["des"] == "433"
@@ -88,7 +92,7 @@ class TestCADClient:
         mock_response.text = "{}"
 
         with patch.object(client._client, "request", return_value=mock_response) as mock_req:
-            res = client.get_pha_approaches(date_min="now", dist_max="0.05")
+            client.get_pha_approaches(date_min="now", dist_max="0.05")
             mock_req.assert_called_once()
             _, kwargs = mock_req.call_args
             assert kwargs["params"]["pha"] == "1"

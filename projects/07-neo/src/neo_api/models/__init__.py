@@ -1,8 +1,14 @@
 """NEO Analytics API models package."""
 
+from .cad import (
+    CADErrorResponse,
+    CADRequest,
+    CADResponse,
+    CloseApproach,
+)
 from .sbdb import (
-    SBDBDiscovery,
     SBDBCloseApproach,
+    SBDBDiscovery,
     SBDBErrorResponse,
     SBDBObject,
     SBDBOrbit,
@@ -10,13 +16,6 @@ from .sbdb import (
     SBDBRequest,
     SBDBResponse,
     SBDBSentry,
-)
-
-from .cad import (
-    CADErrorResponse,
-    CADRequest,
-    CADResponse,
-    CloseApproach,
 )
 
 __all__ = [

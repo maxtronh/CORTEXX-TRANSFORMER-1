@@ -1,7 +1,7 @@
 """Base HTTP client for NEO Analytics API with timeouts, retries, and provenance tracking."""
 
 import time
-from typing import Any, Generic, Optional, TypeVar
+from typing import Any, Generic, TypeVar
 from urllib.parse import urljoin
 
 import httpx
@@ -62,7 +62,7 @@ class BaseClient(Generic[T]):
     def _handle_response(
         self,
         response: httpx.Response,
-        response_model: Optional[type[T]] = None,
+        response_model: type[T] | None = None,
     ) -> Any:
         """Handle HTTP response and parse into model or dict."""
         api_version = "unknown"
@@ -91,7 +91,7 @@ class BaseClient(Generic[T]):
                         f"Failed to parse API response: {e}",
                         raw_data=response.text,
                         details={"status_code": response.status_code, "api_version": api_version},
-                    )
+                    ) from e
             return data
         elif response.status_code == 300:
             if response_model:
@@ -102,7 +102,7 @@ class BaseClient(Generic[T]):
                         f"Failed to parse multiple choices response: {e}",
                         raw_data=response.text,
                         details={"status_code": response.status_code, "api_version": api_version},
-                    )
+                    ) from e
             return data
         elif response.status_code == 400:
             error_msg = "Bad request"
