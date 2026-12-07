@@ -55,6 +55,7 @@ Add geospatial dependencies only when required by the selected dataset: `rasteri
 ## Directory guide
 
 - `docs/` — roadmap, roles, meeting notes and decision log.
+- [`PROJECT_DIAGRAMS_INDEX.md`](./PROJECT_DIAGRAMS_INDEX.md) — shared and project-specific architecture and workflow diagrams.
 - `data_registry/` — central dataset inventory.
 - `projects/` — project briefs and technical specifications.
 - `shared/` — common ingestion, geospatial, preprocessing and evaluation code.
