@@ -245,3 +245,13 @@ and tests; they do not verify the unavailable Cline source files or a live OPA s
 These Security changes are separate from the Wildfire application. No live FIRMS query
 was made. The implementation and handoff updates were published in commit `80954d0` to
 `origin/feat/security-components`.
+
+### Wildfire dataset-audit update — 2026-12-07
+
+The [Wildfire dataset audit](../../submissions/yugwardhan-wildfire/DATA_AUDIT.md) and
+project 01 row in the [dataset register](../../data_registry/DATASET_REGISTER.csv) were
+completed as a documentation-based feasibility review using official FIRMS API
+documentation accessed on this date. The verdict remains **Conditional**: no live FIRMS
+request or real sample has been verified, the pilot geography and dates are not
+selected, and no independent perimeter reference has been acquired. The four-record
+test fixture is synthetic and is not NASA data. No MAP_KEY was used or recorded.
