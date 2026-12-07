@@ -3,16 +3,16 @@
 - **Owner:** Yugwardhan
 - **Wave:** 3
 - **Initial candidate sources:** Landsat thermal, MODIS and NASA POWER
-- **Status:** Not started
+- **Status:** Conditional scope brief documented; pilot city, product sample, ground-temperature reference, and prototype pending.
 
 ## Problem statement
-To be finalized after scientific and user-need research.
+Describe land-surface-temperature and vegetation patterns for a selected city and time period using satellite products, with attention to overpass time and urban/rural sampling.
 
 ## Intended output
-To be finalized; clearly distinguish observation, indicator, model estimate and forecast.
+Quality-screened land-surface-temperature and vegetation maps/time series with units, acquisition time, cloud/QA filtering, and limitations. Satellite land-surface temperature is not automatically near-surface air temperature or a heat-health forecast.
 
 ## First task
-Complete the dataset audit in ../../submissions/DATA_AUDIT_TEMPLATE.md and update ../../data_registry/DATASET_REGISTER.csv.
+Select a pilot city and dates; pin Landsat thermal, MODIS, and POWER parameters and verify their product metadata/access in a project data audit and `../../data_registry/DATASET_REGISTER.csv`. No sample has been verified.
 
 ## Validation
-Identify independent reference data before training any predictive model.
+Identify appropriately timed in-situ air/land temperature observations and urban reference layers; align measurement type, time, and spatial support before comparison.

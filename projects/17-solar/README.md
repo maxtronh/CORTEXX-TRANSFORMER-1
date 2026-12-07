@@ -3,16 +3,16 @@
 - **Owner:** Sumit
 - **Wave:** 4
 - **Initial candidate sources:** NASA POWER solar and meteorological products
-- **Status:** Not started
+- **Status:** Conditional scope brief documented; candidate sites, product sample, local reference, and prototype pending.
 
 ## Problem statement
-To be finalized after scientific and user-need research.
+Screen candidate solar sites using NASA POWER solar-resource and meteorological data for a selected region and period.
 
 ## Intended output
-To be finalized; clearly distinguish observation, indicator, model estimate and forecast.
+Comparative solar-resource and weather summaries with query provenance, units, and coverage. Screening indicators are not bankable energy-yield estimates or a site certification.
 
 ## First task
-Complete the dataset audit in ../../submissions/DATA_AUDIT_TEMPLATE.md and update ../../data_registry/DATASET_REGISTER.csv.
+Select candidate sites and a decision use case; pin POWER parameters/community/time standard, verify source resolution and API limits, and record a reproducible sample plan in a project data audit and `../../data_registry/DATASET_REGISTER.csv`. No sample has been verified.
 
 ## Validation
-Identify independent reference data before training any predictive model.
+Compare against suitable local irradiance/weather measurements or independent energy-production records, accounting for site, period, and system configuration.

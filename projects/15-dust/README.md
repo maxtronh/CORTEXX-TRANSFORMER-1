@@ -3,16 +3,16 @@
 - **Owner:** Manthan
 - **Wave:** 4
 - **Initial candidate sources:** MODIS aerosol and atmospheric products
-- **Status:** Not started
+- **Status:** Conditional scope brief documented; event/region, product sample, surface reference, and prototype pending.
 
 ## Problem statement
-To be finalized after scientific and user-need research.
+Describe satellite-observed dust/aerosol events for a selected region and period using MODIS aerosol and complementary atmospheric products.
 
 ## Intended output
-To be finalized; clearly distinguish observation, indicator, model estimate and forecast.
+Quality-screened aerosol/dust indicators and event summaries with product, QA, retrieval times, and coverage. Aerosol optical depth is not a direct surface dust concentration or health exposure measurement.
 
 ## First task
-Complete the dataset audit in ../../submissions/DATA_AUDIT_TEMPLATE.md and update ../../data_registry/DATASET_REGISTER.csv.
+Choose a dust-prone pilot region and event definition; pin MODIS/atmospheric products and verify algorithms, units, QA, access, and terms in a project data audit and `../../data_registry/DATASET_REGISTER.csv`. No sample has been verified.
 
 ## Validation
-Identify independent reference data before training any predictive model.
+Identify independent surface visibility, particulate, meteorological, or event references suitable to the chosen question; do not use satellite AOD alone as surface ground truth.

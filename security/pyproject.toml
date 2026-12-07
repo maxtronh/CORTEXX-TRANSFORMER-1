@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cortexx-security"
+version = "0.1.0"
+description = "Defensive execution gates, audit helpers, and supply-chain provenance"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[tool.setuptools]
+py-modules = [
+    "demo_pipeline",
+    "cline_gate_runner",
+    "ebpf_auditor",
+    "gate_runner",
+    "integration",
+    "microvm_runtime",
+    "secrets_broker",
+]
+
+[tool.setuptools.packages.find]
+include = ["code_intelligence*", "supply_chain*", "verification*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

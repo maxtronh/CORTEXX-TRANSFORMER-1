@@ -1,0 +1,22 @@
+# CORTEXX MicroVM Runtime
+
+## Runtime Adapter Contract
+
+### Supported Platforms:
+- **Linux with KVM/Firecracker**: Production support is disabled until a configured,
+  audited Firecracker+jailer+guest-agent backend is supplied
+- **Windows (development)**: Fake adapter for development only
+
+### Architecture:
+```
+MicroVMRuntime (abstract interface)
+    ├── FirecrackerAdapter (Linux/KVM - production)
+    └── FakeMicroVMAdapter (Windows - development only)
+```
+
+### Critical Warning:
+- **Fake adapter does NOT provide real MicroVM isolation**
+- **KVM detection alone does not establish a working or secure MicroVM**
+- **Never present fake adapter as real MicroVM security boundary**
+- **Production deployments require: /dev/kvm, jailer, cgroups, namespaces, guest
+  image validation, and an authenticated guest-agent transport**

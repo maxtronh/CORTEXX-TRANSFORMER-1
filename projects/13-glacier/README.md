@@ -3,16 +3,16 @@
 - **Owner:** Manoj
 - **Wave:** 3
 - **Initial candidate sources:** MODIS, Landsat, ICESat-2 and NSIDC products
-- **Status:** Not started
+- **Status:** Conditional scope brief documented; glacier/period, product sample, reference observations, and prototype pending.
 
 ## Problem statement
-To be finalized after scientific and user-need research.
+Measure snow-cover or glacier change for a selected region and period using compatible MODIS, Landsat, ICESat-2, and/or NSIDC products.
 
 ## Intended output
-To be finalized; clearly distinguish observation, indicator, model estimate and forecast.
+Product-specific snow/ice extent, elevation, or change observations with acquisition time, units, QA, and uncertainty. These measurements do not alone establish glacier mass balance or future change.
 
 ## First task
-Complete the dataset audit in ../../submissions/DATA_AUDIT_TEMPLATE.md and update ../../data_registry/DATASET_REGISTER.csv.
+Select a glacier/snow region and target variable; pin product collections and verify coverage, temporal cadence, units, QA, access, and terms in a project data audit and `../../data_registry/DATASET_REGISTER.csv`. No sample has been verified.
 
 ## Validation
-Identify independent reference data before training any predictive model.
+Identify independent field, geodetic, or authoritative reference observations appropriate to the target and dates; report sensor and terrain uncertainty.

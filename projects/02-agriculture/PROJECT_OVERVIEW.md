@@ -47,11 +47,11 @@ Agricultural analysts need reliable monitoring of vegetation health and soil-moi
 
 ## Current Implementation Status
 
-- **Dataset Audit**: Completed (see submissions/agricultural-intelligence.md)
-- **Feasibility Verdict**: CONDITIONAL — data supports regional vegetation/soil-moisture monitoring but cannot support crop-yield labels without independent ground reference data
+- **Dataset Audit**: Conditional desk review completed (see `../../submissions/sumit-agriculture/DATA_AUDIT.md`); live samples and product-level validation remain pending
+- **Feasibility Verdict**: CONDITIONAL — candidate data may support regional vegetation/soil-moisture monitoring; crop-yield labels and field-level claims require independent, aligned ground reference data
 - **API Client**: Not yet implemented
 - **Baseline Prototype**: Not yet implemented
-- **Status**: Dataset audit complete; CONDITIONAL verdict documented; ready for baseline prototype planning with explicit ground reference requirements
+- **Status**: Conditional desk audit documented; no live sample or independent reference has been acquired; baseline prototype not implemented
 
 ## Scientific Problem
 
@@ -71,17 +71,17 @@ To be finalized; clearly distinguish observation, indicator, model estimate and 
 
 *Currently*: Temporal profiles of vegetation indices (NDVI/EVI), soil moisture values, and weather variables for the pilot area, with explicit documentation of limitations and required ground truth.
 
-## First Task (Completed)
+## First Task (Desk Review Complete; Evidence Pending)
 
-Complete the dataset audit in `../../submissions/DATA_AUDIT_TEMPLATE.md` and update `../../data_registry/DATASET_REGISTER.csv`.
+Complete the dataset audit in `../../submissions/sumit-agriculture/DATA_AUDIT.md` and update `../../data_registry/DATASET_REGISTER.csv`.
 
-*Completed: Dataset audit submitted with CONDITIONAL verdict; DATASET_REGISTER.csv updated.*
+*Desk review completed with a CONDITIONAL verdict. Live product samples, exact product metadata, owner confirmation of the pilot, and aligned independent reference evidence remain outstanding.*
 
-## Validation (Existing)
+## Validation (Planning Requirement)
 
-Identify independent reference data before training any predictive model.
+Identify and obtain independent reference data before training any predictive model.
 
-*Completed: Independent crop/ground reference dataset identification required as condition for CONDITIONAL verdict.*
+*Pending: A suitable corn/field reference has not been selected or aligned to the candidate 2023 pilot.*
 
 ## Key Datasets
 

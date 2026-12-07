@@ -3,16 +3,16 @@
 - **Owner:** Sumit
 - **Wave:** 5
 - **Initial candidate sources:** Landsat, VIIRS nighttime lights and urban data
-- **Status:** Not started
+- **Status:** Conditional scope brief documented; city/time period, product sample, urban reference, and prototype pending.
 
 ## Problem statement
-To be finalized after scientific and user-need research.
+Measure built-up area and land-cover change for a selected urban region and time period using Landsat, VIIRS nighttime lights, and appropriate urban reference data.
 
 ## Intended output
-To be finalized; clearly distinguish observation, indicator, model estimate and forecast.
+Versioned urban extent/change maps and descriptive indicators with definitions, dates, source metadata, and uncertainty. Nighttime lights are an activity indicator, not a direct built-up boundary.
 
 ## First task
-Complete the dataset audit in ../../submissions/DATA_AUDIT_TEMPLATE.md and update ../../data_registry/DATASET_REGISTER.csv.
+Choose a city, boundary, and comparison periods; pin Landsat/VIIRS products and verify resolution, compositing, QA, access, and terms in a project data audit and `../../data_registry/DATASET_REGISTER.csv`. No sample has been verified.
 
 ## Validation
-Identify independent reference data before training any predictive model.
+Identify independent building footprints, land-cover maps, census/urban boundaries, or local references appropriate to the target; align dates and definitions before reporting change accuracy.

@@ -1,66 +1,103 @@
 # Dataset Audit — Wildfire Intelligence
 
-**Owner:** Yugwardhan  
-**Date (YYYY-MM-DD):** 2026-11-28  
-**Pilot geography / target object:** California, USA (August 2023 fire season)  
-**Time window:** August 1-31, 2023  
-
-**Feasibility verdict:** GO
+**Owner:** Yugwardhan
+**Updated:** 2026-12-01
+**Pilot geography / target object:** California bounding-box test query; no live sample verified
+**Time window:** User-selected interval of one to five days; no live sample verified.
+**Feasibility verdict:** CONDITIONAL for a live-data prototype
 
 ## 1. Scientific problem
 
-To map active-fire observation patterns and historical fire activity for the California August 2023 fire season, supporting the analysis of fire distribution, frequency, and radiative power. Output will be used by environmental researchers and emergency responders to understand fire occurrence patterns. The system will output spatial polygons of fire perimeters with associated confidence levels and fire radiative power (FRP) values.
+Explore the spatial and temporal distribution of NASA FIRMS MODIS/VIIRS active-fire
+detections and report descriptive quantities such as detection count, confidence
+categories, reported FRP, and daily counts.
+
+The output is a collection of satellite observation points. It does not provide
+confirmed incidents, fire perimeters, burned-area polygons, causes, or fire-spread
+forecasts. Intended users are researchers and technical reviewers; the current prototype
+is not an operational emergency-response system.
 
 ## 2. Dataset inventory
 
-### Source 1: NASA FIRMS MODIS/VIIRS active fire detections
+### NASA FIRMS active-fire detections
 
-- **Provider and dataset/product name:** NASA FIRMS, MODIS/VIIRS active fire detections
-- **Version / collection / processing level:** Near-real-time (NRT) active fire detections; Collection 6 (C6)
-- **Official landing page / API documentation:** https://firms.modaps.eosdis.nasa.gov/
-- **Access route and authentication requirements:** FIRMS download/API; No account required for public API; Earthdata Login commonly required for full dataset access
-- **Spatial coverage:** Global; spatial resolution: MODIS product-specific (1 km for fire), VIIRS product-specific (375 m for fire)
-- **Temporal coverage:** Near-real-time plus science products; temporal resolution: Daily for NRT, 16-day composite for science products
-- **Variables, units and coordinate reference system:** Coordinates/time/confidence/FRP where provided; CSV/GeoJSON/SHP/other formats
-- **File/API format:** CSV/GeoJSON/SHP/other
-- **Usage terms / citation / attribution:** Detections are not fire-spread forecasts; Check product-specific terms
-- **Date accessed:** 2026-11-28
+- **Provider/product:** NASA Fire Information for Resource Management System (FIRMS);
+  product identifiers include MODIS and VIIRS NRT and science products.
+- **Version/processing:** Product-specific. The API requires selecting a supported
+  product identifier; this project does not treat all products as one collection.
+- **Official references:** [FIRMS](https://firms.modaps.eosdis.nasa.gov/) and
+  [Area API documentation](https://firms.modaps.eosdis.nasa.gov/api/area/).
+- **Access/authentication:** The FIRMS Area API requires a FIRMS MAP_KEY. This is
+  distinct from Earthdata Login requirements for other download routes. A key is not
+  configured in the current environment.
+- **Coverage/resolution:** Global product coverage. Spatial resolution and revisit
+  characteristics depend on the sensor and selected product; do not generalize one
+  value to every product.
+- **Temporal coverage:** Product-dependent. NRT and science products have different
+  processing and availability characteristics.
+- **Variables/units:** Product-dependent CSV columns can include coordinates,
+  acquisition date/time, confidence, FRP (MW), sensor, and brightness temperatures
+  (K). The parser preserves source fields and represents optional values as absent when
+  not supplied. Coordinates are geographic latitude/longitude.
+- **Usage and attribution:** Follow the current FIRMS/product citation and terms for
+  the selected data product.
+- **Date checked:** 2026-12-01; API route documentation was checked, but no authenticated
+  data request was made in this environment.
 
-### Sample evidence
+## 3. Sample evidence
 
-- **Query parameters or download procedure:** Query by date range and geographic bounding box via FIRMS portal; https://firms.modaps.eosdis.nasa.gov/download/  
-- **Sample filename or API response reference:** FIRMS_AUG_2023_sample.geojson (not committed)
-- **Number of rows / pixels / records:** ~1500 active fire detections for California in August 2023 (NRT)
-- **Missing values / quality flags:** Confidence values (0-100%) provided; quality flags included
-- **Screenshot or small safe-to-share preview, if useful:** Map of fire detections overlaid on satellite imagery
+- **Query route:** FIRMS Area API CSV endpoint using a MAP_KEY, product identifier,
+  west/south/east/north bounding box, one-to-five-day range, and optional start date.
+- **Live sample file/response:** None verified or committed.
+- **Record count:** Not established. The previously stated estimate of approximately
+  1,500 California records is unsupported by a committed response and must not be
+  presented as verified evidence.
+- **Synthetic test data:** `projects/01-wildfire/tests/fixtures/synthetic_firms_fixture.csv`
+  is explicitly synthetic and exists only to test parsing and analysis. It is not NASA
+  data and is not evidence of live API behavior.
+- **Parsing tests:** Verify coordinates, UTC conversion, confidence normalization,
+  duplicate handling, malformed rows, retry/cache behavior, and error-message key
+  redaction using synthetic inputs and stubbed HTTP.
 
-## 3. Ground truth and validation
+## 4. Ground truth and validation
 
-- **What is the target label or reference measurement:** Active-fire detections (observations), not fire-spread forecasts
-- **Where will independent reference data come from:** Independent fire perimeter records from incident management agencies, MODIS burned area products (MCD64A1)
-- **Is the reference spatially and temporally aligned:** FIRMS NRT data acquired within ~3 hours of observation; comparison with science-quality products has delay of ~60 days
-- **Potential leakage or sampling bias:** Active-fire detections are observations, not a future fire-spread label; spatial bias toward detected fires (cloud cover, satellite overpass constraints)
+- **Target:** No machine-learning target is defined. The current task is descriptive
+  analysis of observations.
+- **Potential references:** Independently sourced incident perimeters or agency records
+  and NASA MCD64A1 burned-area products may be considered for future validation.
+- **Alignment:** No reference dataset has yet been obtained or aligned to a verified
+  FIRMS sample.
+- **Bias/leakage:** Cloud cover, satellite overpass timing, sensor resolution, product
+  processing, and confidence thresholds affect which events are detected. FIRMS points
+  are not ground-truth perimeter boundaries.
 
-## 4. Proposed baseline
+## 5. Baseline
 
-- **Baseline method:** Simple spatial analysis of fire density and FRP distribution
-- **Input features:** Geographic coordinates, confidence, FRP, acquisition time, satellite sensor (MODIS/VIIRS)
-- **Output / target:** Fire density per region, mean FRP, temporal fire frequency
-- **Evaluation metric(s):** Number of detected fires, spatial extent, mean FRP
-- **Train/validation/test split strategy:** Temporal split: early season vs. late season
+The implemented baseline is descriptive: observation counts, confidence/source
+distributions, daily counts, FRP summaries for reported values, and haversine DBSCAN
+groupings. No predictive model is trained. Metrics from this baseline describe the
+queried observations only and are not validation scores.
 
-## 5. Risks and limitations
+## 6. Risks and limitations
 
-- **Known scientific limitations:** Active-fire detections are observations, not a future fire-spread label; cloud cover reduces detection; NRT data has lower quality than science products
-- **Coverage gaps / cloud / sensor limitations:** Cloud cover obscures detection; polar orbiting satellite revisit time (~1-2 days per location); FRP saturation in very intense fires
-- **Compute/storage requirements:** Minimal for NRT subset; large for full global archive
-- **Licensing or access concerns:** FIRMS public API has no authentication requirements; full Earthdata downloads require Earthdata Login
+- No live query has been verified because no MAP_KEY is configured.
+- The project currently stores only the latest query in process memory.
+- The API has no user authentication or rate limiting and is local-development only.
+- MCD64A1 burned-area ingestion and independent perimeter validation are not implemented.
+- NRT observations may be revised; coverage gaps and sensor/product limitations apply.
+- Dashboard map tiles and the Leaflet library are served by external public services.
 
-## 6. Recommendation
+## 7. Recommendation
 
-**GO** — The data can support the defined first prototype scope of mapping active-fire observation patterns. Active-fire detections are appropriate as observation data, not as fire-spread forecast labels. Ensure independent reference data (incident perimeters, burned area products) is used for validation. Document that active-fire detections are not a future fire-spread label.
+**CONDITIONAL.** Synthetic tests establish selected software behaviors, not dataset
+availability or scientific validity. Before claiming a live-data milestone, configure a
+MAP_KEY securely, make a small bounded request, retain non-secret query metadata and
+parsing counts, inspect the returned product fields, and document the source citation.
+Before reporting perimeter or burned-area accuracy, obtain and align independent
+reference data.
 
-**Reviewer notes:**  
-**Reviewer:** Yugwardhan  
-**Review date:** 2026-11-28  
-**Required changes:** None for GO decision
+## 8. Reviewer notes
+
+**Required changes before live-data claims:** Verify a real query and revise this audit
+with its non-secret parameters and evidence. Do not reuse the unsupported 1,500-record
+estimate.
