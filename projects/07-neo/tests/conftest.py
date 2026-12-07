@@ -1,8 +1,7 @@
 """Pytest configuration and fixtures for NEO Analytics tests."""
 
-import json
-from pathlib import Path
 from typing import Any
+
 import pytest
 
 
@@ -186,6 +185,7 @@ def cad_error_response() -> dict[str, Any]:
 def mock_sbdb_client(sbdb_sample_response):
     """Create a mocked SBDB client."""
     from unittest.mock import MagicMock
+
     from neo_api.client.sbdb_client import SBDBClient
     from neo_api.models.sbdb import SBDBResponse
 
@@ -199,6 +199,7 @@ def mock_sbdb_client(sbdb_sample_response):
 def mock_cad_client(cad_sample_response):
     """Create a mocked CAD client."""
     from unittest.mock import MagicMock
+
     from neo_api.client.cad_client import CADClient
     from neo_api.models.cad import CADResponse
 

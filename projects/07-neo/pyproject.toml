@@ -33,6 +33,7 @@ neo-api = "neo_api.cli.main:main"
 where = ["src"]
 
 [tool.pytest.ini_options]
+pythonpath = ["src"]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
@@ -48,6 +49,9 @@ line-length = 100
 target-version = "py311"
 lint.select = ["E", "F", "I", "W", "UP", "B", "C4", "T20"]
 lint.ignore = ["E501", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"examples/query_examples.py" = ["E402", "T201"]
 
 [tool.mypy]
 python_version = "3.11"

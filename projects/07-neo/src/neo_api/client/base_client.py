@@ -1,19 +1,18 @@
 """Base HTTP client for NEO Analytics API with timeouts, retries, and provenance tracking."""
 
-import json
 import time
-from typing import Any, TypeVar, Generic
+from typing import Any, Generic, TypeVar
 from urllib.parse import urljoin
 
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from .exceptions import (
     NEOAPIError,
     NEOAPIHTTPError,
     NEOAPIParseError,
-    NEOAPITimeoutError,
     NEOAPIRateLimitError,
+    NEOAPITimeoutError,
 )
 
 T = TypeVar("T", bound=BaseModel)
@@ -60,44 +59,57 @@ class BaseClient(Generic[T]):
         """Build full URL from endpoint."""
         return urljoin(self.base_url, endpoint.lstrip("/"))
 
-    def _handle_response(self, response: httpx.Response, response_model: type[T]) -> T:
-        """Handle HTTP response and parse into model."""
+    def _handle_response(
+        self,
+        response: httpx.Response,
+        response_model: type[T] | None = None,
+    ) -> Any:
+        """Handle HTTP response and parse into model or dict."""
         api_version = "unknown"
+        data = None
         try:
             data = response.json()
             if isinstance(data, dict) and "signature" in data:
                 sig = data.get("signature", {})
                 if isinstance(sig, dict):
                     api_version = sig.get("version", "unknown")
-        except Exception:
-            pass
+        except ValueError as e:
+            if response.status_code in (200, 300):
+                raise NEOAPIParseError(
+                    f"API response is not valid JSON: {e}",
+                    raw_data=response.text,
+                    details={"status_code": response.status_code},
+                ) from e
+            data = None
 
         if response.status_code == 200:
-            try:
-                return response_model.model_validate(data)
-            except Exception as e:
-                raise NEOAPIParseError(
-                    f"Failed to parse API response: {e}",
-                    raw_data=response.text,
-                    details={"status_code": response.status_code, "api_version": api_version},
-                )
+            if response_model:
+                try:
+                    return response_model.model_validate(data)
+                except ValidationError as e:
+                    raise NEOAPIParseError(
+                        f"Failed to parse API response: {e}",
+                        raw_data=response.text,
+                        details={"status_code": response.status_code, "api_version": api_version},
+                    ) from e
+            return data
         elif response.status_code == 300:
-            try:
-                return response_model.model_validate(data)
-            except Exception as e:
-                raise NEOAPIParseError(
-                    f"Failed to parse multiple choices response: {e}",
-                    raw_data=response.text,
-                    details={"status_code": response.status_code, "api_version": api_version},
-                )
+            if response_model:
+                try:
+                    return response_model.model_validate(data)
+                except ValidationError as e:
+                    raise NEOAPIParseError(
+                        f"Failed to parse multiple choices response: {e}",
+                        raw_data=response.text,
+                        details={"status_code": response.status_code, "api_version": api_version},
+                    ) from e
+            return data
         elif response.status_code == 400:
             error_msg = "Bad request"
-            try:
-                err_data = response.json()
-                if isinstance(err_data, dict) and "error" in err_data:
-                    error_msg = err_data["error"]
-            except Exception:
-                error_msg = response.text or "Bad request"
+            if isinstance(data, dict) and "error" in data:
+                error_msg = data["error"]
+            elif response.text:
+                error_msg = response.text
             raise NEOAPIHTTPError(
                 f"API error (400): {error_msg}",
                 status_code=400,
@@ -108,7 +120,7 @@ class BaseClient(Generic[T]):
             retry_after = None
             try:
                 retry_after = float(response.headers.get("Retry-After", "0"))
-            except Exception:
+            except (TypeError, ValueError):
                 pass
             raise NEOAPIRateLimitError(
                 "Rate limit exceeded",
@@ -136,7 +148,7 @@ class BaseClient(Generic[T]):
         endpoint: str,
         params: dict[str, Any] | None = None,
         response_model: type[T] | None = None,
-    ) -> T | dict[str, Any]:
+    ) -> Any:
         """Execute HTTP request with bounded retries."""
         url = self._build_url(endpoint)
         last_exception: Exception | None = None
@@ -148,10 +160,8 @@ class BaseClient(Generic[T]):
                     url=url,
                     params=params,
                 )
-                if response_model:
-                    return self._handle_response(response, response_model)
-                return response.json()
-            except httpx.TimeoutException as e:
+                return self._handle_response(response, response_model)
+            except httpx.TimeoutException:
                 last_exception = NEOAPITimeoutError(
                     f"Request timeout after {self.timeout}s",
                     timeout=self.timeout,
@@ -164,14 +174,16 @@ class BaseClient(Generic[T]):
                 )
             except NEOAPIRateLimitError:
                 raise
+            except NEOAPIParseError:
+                raise
             except NEOAPIHTTPError as e:
                 if e.status_code >= 500 and attempt < self.max_retries:
                     last_exception = e
                 else:
                     raise
-            except Exception as e:
+            except httpx.RequestError as e:
                 last_exception = NEOAPIError(
-                    f"Unexpected error: {e}",
+                    f"Request error: {e}",
                     details={"attempt": attempt + 1, "url": url, "error_type": type(e).__name__},
                 )
 
@@ -188,7 +200,7 @@ class BaseClient(Generic[T]):
         endpoint: str,
         params: dict[str, Any] | None = None,
         response_model: type[T] | None = None,
-    ) -> T | dict[str, Any]:
+    ) -> Any:
         """GET request with retries."""
         return self._request_with_retry("GET", endpoint, params, response_model)
 
@@ -201,5 +213,5 @@ class BaseClient(Generic[T]):
         """GET request returning typed model."""
         result = self.get(endpoint, params, response_model)
         if isinstance(result, BaseModel):
-            return result
+            return result  # type: ignore[return-value]
         raise NEOAPIParseError("Expected model response but got dict")
