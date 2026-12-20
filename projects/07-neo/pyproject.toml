@@ -76,7 +76,7 @@ disallow_untyped_defs = true
 
 [[tool.mypy.overrides]]
 module = ["neo_api.ml.train_orbit_class"]
-ignore_missing_imports = true
+disable_error_code = ["import-untyped"]
 
 [[tool.mypy.overrides]]
 module = ["neo_api.backend.persistence"]
