@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NASA 20X · Agriculture</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.css">
+<link rel="stylesheet" href="/static/app.css"><script defer src="/static/app.js"></script></head>
+<body><main>
+<p class="tag">NASA 20X · Project 02 · Independent science workspace</p><h1>Agricultural Intelligence</h1>
+<p>Explore temperature and rainfall for a NASA POWER grid point near Nagpur, India.</p>
+<section aria-labelledby="map-title"><h2 id="map-title">Nagpur on the 3D globe</h2>
+<div id="globe" role="region" aria-label="Nagpur 3D globe" hidden></div>
+<p id="map-status" role="status">Loading the map. The weather table works without WebGL.</p>
+<p>Satellite backdrop: NASA GIBS true-color imagery, 1 August 2024. The marker is a regional grid query, not a farm or weather station. No elevation or field boundaries are shown.</p>
+<p><a href="https://worldview.earthdata.nasa.gov/?t=2024-08-01T12%3A00%3A00Z&amp;v=78.2%2C20.5%2C80%2C22&amp;l=VIIRS_NOAA20_CorrectedReflectance_TrueColor">Open the same scene in NASA Worldview</a></p></section>
+<section aria-labelledby="weather-title"><h2 id="weather-title">NASA POWER weather</h2>
+<form id="weather"><label>Start date (UTC)<input id="start" type="date" required value="2024-08-01"></label>
+<label>End date (UTC)<input id="end" type="date" required value="2024-08-03"></label>
+<button id="load" type="submit" disabled>Load observations</button></form>
+<p id="status" role="status">Loading regional preset…</p>
+<div class="table"><table id="results" hidden><caption>Daily regional observations</caption>
+<thead><tr><th scope="col">Date (UTC)</th><th scope="col">Temperature (°C)</th><th scope="col">Rainfall (mm/day)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Up to 90 dates. Missing values are not zero. The satellite backdrop retains its own date; it is not a vegetation index, a soil moisture layer, or a crop-yield forecast.</p></section>
+</main></body></html>
