@@ -136,6 +136,27 @@ def create_app(
             app.state.query_result = result
         return _query_metadata(result)
 
+    @app.post("/api/v1/fires/live/{country_code}")
+    def live_fires(country_code: str) -> dict[str, Any]:
+        code = country_code.upper()
+        scene = next((item for item in load_map_coverage().countries if item.code == code), None)
+        if scene is None:
+            raise HTTPException(status_code=404, detail="Unknown wildfire country preset.")
+        firms_client = app.state.firms_client
+        if firms_client is None:
+            raise HTTPException(status_code=503, detail="FIRMS_MAP_KEY is not configured.")
+        west, south, east, north = scene.bounds
+        bbox = BoundingBox(west=west, south=south, east=east, north=north)
+        try:
+            result = firms_client.fetch_area(
+                FirmsSource.VIIRS_NOAA20_NRT, bbox, days=1, start_date=None
+            )
+        except FirmsApiError:
+            raise HTTPException(
+                status_code=502, detail="NASA FIRMS observations could not be retrieved."
+            ) from None
+        return _feature_collection(result.observations, result)
+
     @app.get("/api/v1/fires")
     def get_fires(
         confidence: ConfidenceLevel | None = None,

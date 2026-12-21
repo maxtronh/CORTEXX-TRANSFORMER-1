@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.css">
 <link rel="stylesheet" href="/platform.css">
 <script defer src="/platform.js"></script>
+<script defer src="/wildfire-live.js"></script>
 <script defer src="/wildfire-globe.js"></script>
 </head>
 <body>
@@ -52,6 +53,21 @@
 <button id="retry-globe" type="button">Retry map</button>
 </div>
 </div>
+</section>
+<section class="layers" aria-labelledby="firms-live-title">
+<p class="overline">Recent detections · separate from the dated GIBS scene</p>
+<h2 id="firms-live-title">NASA FIRMS observations</h2>
+<p>Checks the selected regional preset for the latest one-day feed. Requires a server-side FIRMS key. These are satellite detections, not verified incidents, perimeters, or forecasts.</p>
+<div class="firms-controls"><button type="button" id="firms-load" disabled>Load latest</button>
+<label><input id="firms-auto" type="checkbox" disabled> Refresh every 10 minutes while this page is open</label></div>
+<p id="firms-status" role="status">Select a country scene.</p>
+<p id="firms-map-status" role="status"></p>
+<label for="firms-filter">Filter observations</label>
+<select id="firms-filter"><option value="all">All confidence levels</option><option value="high">High confidence only</option></select>
+<div class="firms-table" id="firms-table" hidden tabindex="0" role="region" aria-label="Recent observation results">
+<table><caption id="firms-caption"></caption><thead><tr><th scope="col">Acquired (UTC)</th><th scope="col">Latitude</th><th scope="col">Longitude</th><th scope="col">Confidence</th><th scope="col">FRP (MW)</th></tr></thead><tbody id="firms-rows"></tbody></table>
+</div>
+<p>Blue markers represent recent observations. The background imagery retains its selected date.</p>
 </section>
 <section class="layers" aria-labelledby="layers-title">
 <p class="overline">Provenance</p><h2 id="layers-title">Scene layers</h2>

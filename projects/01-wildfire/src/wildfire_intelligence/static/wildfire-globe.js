@@ -28,6 +28,45 @@
   let viewer = null;
   let generation = 0;
   let resetCamera = null;
+  let liveCesium = null;
+  let livePoints = [];
+  let liveEntities = [];
+
+  function drawLive() {
+    const status = byId('firms-map-status');
+    if (viewer && liveCesium) {
+      for (const entity of liveEntities) viewer.entities.remove(entity);
+      liveEntities = livePoints.map(({lon, lat, time}) => viewer.entities.add({
+        name: 'FIRMS observation' + (time ? ' · ' + time : ''),
+        position: liveCesium.Cartesian3.fromDegrees(lon, lat),
+        point: {
+          color: liveCesium.Color.fromCssColorString('#43e6ff'),
+          outlineColor: liveCesium.Color.fromCssColorString('#061c2b'),
+          outlineWidth: 2, pixelSize: 8,
+        },
+      }));
+      viewer.scene.requestRender();
+    }
+    if (status) status.textContent = !livePoints.length ? '' : viewer
+      ? livePoints.length + ' recent observation markers over the independently dated scene.'
+      : '3D markers are unavailable here. Recent observations remain in the table.';
+  }
+
+  document.addEventListener('wildfire:firms-observations', ({detail}) => {
+    if (!selected || detail?.countryCode !== selected.country.code || !Array.isArray(detail.features)) return;
+    const [west, south, east, north] = selected.country.bounds;
+    livePoints = [];
+    for (const row of detail.features) {
+      if (livePoints.length >= 1000) break;
+      if (row?.geometry?.type !== 'Point' || !Array.isArray(row.geometry.coordinates)) continue;
+      const [lon, lat] = row.geometry.coordinates;
+      if (!Number.isFinite(lon) || !Number.isFinite(lat) || lon < west || lon > east ||
+          lat < south || lat > north) continue;
+      const time = row.properties?.acquired_at_utc;
+      livePoints.push({lon, lat, time: typeof time === 'string' ? time : ''});
+    }
+    drawLive();
+  });
   let activeReplay = null;
   let pending = null;
   let selected = null;
@@ -138,6 +177,8 @@
     if (reset) reset.disabled = true;
     if (viewer && !viewer.isDestroyed()) viewer.destroy();
     viewer = null;
+    liveCesium = null;
+    liveEntities = [];
   }
 
   function disposeScene(keepGlobe = false) {
@@ -242,6 +283,7 @@
   function displayFallback(scene, assets, detail) {
     removeViewer();
     setMode('2D fallback');
+    drawLive();
     const region = document.createElement('section');
     region.style.cssText = 'position:absolute;inset:0;overflow:auto;padding:1rem;display:grid;align-content:center;gap:.5rem;background:#101923;color:#eef6ff';
     const note = document.createElement('p');
@@ -333,13 +375,21 @@
     resetCamera();
     active.scene.requestRender();
     if (reset) reset.disabled = false;
+    liveCesium = Cesium;
+    drawLive();
     setMode('3D globe · no elevation');
   }
 
   async function renderScene(scene) {
     const run = ++generation;
+    const changed = !selected || selected.country.code !== scene.country.code || selected.day !== scene.day;
     selected = scene;
     disposeScene(true);
+    if (changed) {
+      livePoints = [];
+      drawLive();
+    }
+    document.dispatchEvent(new CustomEvent('wildfire:scene', {detail:{countryCode:scene.country.code, date:scene.day}}));
     const controller = new AbortController();
     pending = controller;
     if (!viewer) container.replaceChildren();

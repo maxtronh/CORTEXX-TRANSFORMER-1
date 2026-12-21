@@ -76,9 +76,17 @@ A missing layer, an empty overlay, and visible pixels are presented separately.
 Hotspot pixels are not a count of verified fires, a perimeter, a live stream,
 or a forecast.
 
-For near-real-time observation rows and their capture timestamps, open the FIRMS
-observation dashboard and configure a free [NASA FIRMS MAP_KEY](https://firms.modaps.eosdis.nasa.gov/api/map_key)
-on the server. Do not put the key in browser code, source control, or chat.
+Use **Load latest** in the 3D workspace for recent FIRMS points and their
+UTC capture timestamps. The selected regional preset is queried for one day;
+the background imagery keeps its independently selected date. Optional refresh
+runs every ten minutes while the page is visible. The confidence filter applies
+to both the table and markers; the table shows up to 100 rows and the map up to
+1,000 points. The original FIRMS observation dashboard remains at `/`.
+
+Configure a free [NASA FIRMS MAP_KEY](https://firms.modaps.eosdis.nasa.gov/api/map_key)
+on the server for this feature. No key is required for dated replay. Do not put
+the key in browser code, source control, or chat. This local prototype is not
+ready for public exposure without authentication and shared rate limits.
 [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) generally distributes global
 near-real-time products within three hours of observation, not three hours from
 the start of an event. No predictive model or independent field validation is
@@ -90,6 +98,7 @@ To validate the browser logic without internet or a GPU, run
 ## API
 
 - `GET /health` — process and key-configuration status (never returns the key).
+- `POST /api/v1/fires/live/{country_code}` — latest available NOAA-20 points for one preset; does not replace the legacy snapshot.
 - `GET /api/v1/map-coverage` — packaged country replay extents, verified scene dates, and source layers; no credentials required.
 - `POST /api/v1/fires/refresh` — retrieve one FIRMS Area API query.
 - `GET /api/v1/fires` — GeoJSON observation points; supports confidence and date filters.

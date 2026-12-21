@@ -207,3 +207,47 @@ def test_platform_and_replay_assets_are_served_without_firms_key(monkeypatch):
         assert 'href="/platform"' in client.get("/").text
         assert client.get("/health").json()["firms_map_key_configured"] is False
         assert client.get("/api/v1/fires").status_code == 409
+
+
+def test_live_firms_is_country_scoped_and_does_not_replace_legacy_snapshot():
+    from dataclasses import replace
+
+    class LiveStub:
+        def fetch_area(self, source, bbox, *, days, start_date):
+            assert source is FirmsSource.VIIRS_NOAA20_NRT
+            assert bbox == BoundingBox(west=68.1, south=6.7, east=97.5, north=37.1)
+            assert days == 1 and start_date is None
+            baseline = make_result()
+            return replace(baseline, bbox=bbox, start_date=None)
+
+    with TestClient(create_app(firms_client=LiveStub(), db_path=":memory:")) as client:
+        response = client.post("/api/v1/fires/live/in")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["type"] == "FeatureCollection"
+        assert len(data["features"]) == 2
+        assert data["features"][0]["properties"]["acquired_at_utc"]
+        assert data["metadata"]["retrieved_at_utc"]
+        assert client.get("/api/v1/fires").status_code == 409
+
+
+def test_live_firms_reports_missing_key_and_rejects_unknown_preset(monkeypatch):
+    monkeypatch.delenv("FIRMS_MAP_KEY", raising=False)
+    with TestClient(create_app(map_key="", db_path=":memory:")) as client:
+        assert client.post("/api/v1/fires/live/ZZ").status_code == 404
+        response = client.post("/api/v1/fires/live/IN")
+        assert response.status_code == 503
+        assert "FIRMS_MAP_KEY" in response.json()["detail"]
+
+
+def test_live_firms_does_not_disclose_upstream_error():
+    from wildfire_intelligence.firms import FirmsApiError
+
+    class Fails:
+        def fetch_area(self, *_args, **_kwargs):
+            raise FirmsApiError("opaque upstream text")
+
+    with TestClient(create_app(firms_client=Fails(), db_path=":memory:")) as client:
+        response = client.post("/api/v1/fires/live/IN")
+        assert response.status_code == 502
+        assert "opaque upstream text" not in response.text
