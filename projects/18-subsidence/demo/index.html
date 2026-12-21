@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ground change · NASA 20X</title>
+<style>
+:root{color-scheme:dark;background:#101b2a;color:#eef6ff;font:16px/1.5 system-ui}body{max-width:59rem;margin:2rem auto;padding:0 1rem}form{display:flex;flex-wrap:wrap;gap:1rem}label{display:grid}select,input{font:inherit}svg{width:100%;background:#25364b;border-radius:.5rem;margin-top:1rem}.flag{background:#483a22;padding:.7rem 1rem;border-radius:.5rem}p{max-width:72ch}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.45rem;border-bottom:1px solid #536781}
+</style></head><body><h1>Ground change: radar line of sight</h1>
+<p class="flag"><strong>Fictional radar data.</strong> Values show motion along a demo sensor's line of sight, not vertical sinking, hazard status or real ground measurements.</p>
+<form id="controls"><label>Track<select id="track"></select></label><label>Snapshot<select id="date"></select></label><label>Map rotation<input type="range" id="angle" min="-180" max="180" value="-24"></label><label>Point history<select id="site"></select></label></form>
+<svg viewBox="0 0 780 390" role="img" aria-labelledby="title desc"><title id="title">3D map of synthetic line-of-sight displacements</title><desc id="desc">Blue and orange signs show away and toward the sensor. The height graphically encodes line-of-sight displacement, not terrain height.</desc><g id="plot"></g></svg>
+<p>Orange: toward sensor · blue: away · teal: zero · grey: withheld. Symbol heights are exaggerated LOS values only.</p>
+<p id="status" role="status"></p>
+<table><caption id="caption">Selected point history</caption><thead><tr><th scope="col">Date</th><th scope="col">Original (mm)</th><th scope="col">Coherence</th><th scope="col">Relative (mm)</th><th scope="col">Status</th></tr></thead><tbody id="rows"></tbody></table>
+<p>Ascending and descending results remain separate. Even two lines of sight do not by themselves establish the full motion vector.</p>
+<script type="module" src="./view.mjs"></script></body></html>
