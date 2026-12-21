@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Solar Site Intelligence · NASA 20X</title>
+<style>
+:root{color-scheme:dark;background:#101b2b;color:#eef7fc;font:16px/1.5 system-ui}body{max-width:61rem;margin:2rem auto;padding:0 1rem}form{display:flex;gap:1rem;flex-wrap:wrap}label{display:grid}select,input{font:inherit}svg{width:100%;background:#20324a;border-radius:.5rem;margin-top:1rem}.flag{background:#483623;padding:.7rem 1rem;border-radius:.45rem}p{max-width:72ch}.table{overflow:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.48rem;border-bottom:1px solid #566b81}
+</style></head><body><h1>Solar site resource comparison</h1>
+<p class="flag"><strong>Synthetic daily irradiation.</strong> Not measured site data, expected electrical generation or investment advice.</p>
+<form id="controls"><label>Fixture window<select id="window"></select></label><label>Map rotation<input id="angle" type="range" min="-180" max="180" value="-24"></label></form>
+<svg viewBox="0 0 810 400" role="img" aria-labelledby="map-title map-desc"><title id="map-title">3D map of fictional solar screening sites</title><desc id="map-desc">Gold columns show comparable daily irradiation, not terrain or energy production. Gray sites have insufficient common days.</desc><g id="plot"></g></svg>
+<p id="status" role="status"></p>
+<div class="table"><table><caption>Daily solar resource in kWh/m²/day</caption><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<p>Means on available days are for coverage context only. Comparable means are calculated on the same local dates across all sites and withheld if fewer than 60% of days match.</p>
+<script type="module" src="./view.mjs"></script></body></html>
