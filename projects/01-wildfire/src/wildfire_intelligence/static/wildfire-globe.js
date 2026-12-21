@@ -28,6 +28,7 @@
   let viewer = null;
   let generation = 0;
   let resetCamera = null;
+  let activeReplay = null;
   let pending = null;
   let selected = null;
   let configLoading = false;
@@ -132,16 +133,29 @@
   }
 
   function removeViewer() {
+    activeReplay = null;
     resetCamera = null;
     if (reset) reset.disabled = true;
     if (viewer && !viewer.isDestroyed()) viewer.destroy();
     viewer = null;
   }
 
-  function disposeScene() {
+  function disposeScene(keepGlobe = false) {
     pending?.abort();
     pending = null;
-    removeViewer();
+    if (keepGlobe && viewer && !viewer.isDestroyed()) {
+      activeReplay = null;
+      resetCamera = null;
+      if (reset) reset.disabled = true;
+      // Keep the existing WebGL context, but immediately clear stale imagery.
+      const stack = viewer.imageryLayers;
+      for (let index = stack.length - 1; index >= 1; index--) {
+        stack.remove(stack.get(index), true);
+      }
+      viewer.scene.requestRender();
+    } else {
+      removeViewer();
+    }
     for (const url of objectUrls) URL.revokeObjectURL(url);
     objectUrls.clear();
   }
@@ -255,21 +269,7 @@
     container.replaceChildren(region);
   }
 
-  async function render3D(Cesium, scene, assets, run) {
-    const rectangle = Cesium.Rectangle.fromDegrees(...scene.country.bounds);
-    // A transparent globe-wide base prevents a regional tile from being stretched
-    // outside its extent as Cesium's special bottommost layer.
-    const transparent = document.createElement('canvas');
-    transparent.width = transparent.height = 1;
-    const base = await Cesium.SingleTileImageryProvider.fromUrl(transparent.toDataURL());
-    const providers = await Promise.all(assets.map(async (asset) => {
-      if (asset.state !== 'available') return null;
-      return withTimeout(Cesium.SingleTileImageryProvider.fromUrl(asset.url, {
-        rectangle,
-        credit: new Cesium.Credit('NASA Earthdata GIBS · VIIRS/NOAA-20'),
-      }));
-    }));
-    if (run !== generation) return;
+  function makeViewer(Cesium, base) {
     const active = new Cesium.Viewer(container, {
       animation: false,
       timeline: false,
@@ -286,31 +286,63 @@
       skyBox: false,
       requestRenderMode: true,
       maximumRenderTimeChange: Infinity,
+      msaaSamples: 1,
+      scene3DOnly: true,
     });
-    viewer = active;
     active.scene.globe.baseColor = Cesium.Color.fromCssColorString('#14253a');
+    const fallback = (detail) => queueMicrotask(() => {
+      if (viewer !== active) return;
+      if (activeReplay) displayFallback(activeReplay.scene, activeReplay.assets, detail);
+      else {
+        // A candidate is still loading. Let it try a new context after this one is gone.
+        removeViewer();
+        container.replaceChildren();
+      }
+    });
+    active.canvas.addEventListener('webglcontextlost', () => fallback('The browser lost its 3D context.'), { once: true });
+    active.scene.renderError.addEventListener(() => fallback('The 3D renderer stopped.'));
+    return active;
+  }
+
+  async function render3D(Cesium, scene, assets, run) {
+    const rectangle = Cesium.Rectangle.fromDegrees(...scene.country.bounds);
+    const providers = await Promise.all(assets.map(async (asset) => {
+      if (asset.state !== 'available') return null;
+      return withTimeout(Cesium.SingleTileImageryProvider.fromUrl(asset.url, {
+        rectangle,
+        credit: new Cesium.Credit('NASA Earthdata GIBS · VIIRS/NOAA-20'),
+      }));
+    }));
+    if (run !== generation) return;
+    if (!viewer) {
+      // A transparent globe-wide base prevents a regional tile from being stretched
+      // outside its extent as Cesium's special bottommost layer.
+      const transparent = document.createElement('canvas');
+      transparent.width = transparent.height = 1;
+      const base = await withTimeout(Cesium.SingleTileImageryProvider.fromUrl(transparent.toDataURL()));
+      if (run !== generation) return;
+      container.replaceChildren();
+      viewer = makeViewer(Cesium, base);
+    }
+    const active = viewer;
     for (const provider of providers) {
       if (provider) active.imageryLayers.addImageryProvider(provider);
     }
+    activeReplay = { scene, assets };
     resetCamera = () => active.camera.setView({ destination: rectangle });
     resetCamera();
     active.scene.requestRender();
     if (reset) reset.disabled = false;
     setMode('3D globe · no elevation');
-    const fallback = (detail) => queueMicrotask(() => {
-      if (viewer === active) displayFallback(scene, assets, detail);
-    });
-    active.canvas.addEventListener('webglcontextlost', () => fallback('The browser lost its 3D context.'), { once: true });
-    active.scene.renderError.addEventListener(() => fallback('The 3D renderer stopped.'));
   }
 
   async function renderScene(scene) {
     const run = ++generation;
     selected = scene;
-    disposeScene();
+    disposeScene(true);
     const controller = new AbortController();
     pending = controller;
-    container.replaceChildren();
+    if (!viewer) container.replaceChildren();
     if (title) title.textContent = scene.country.scene_name || scene.country.name + ' pilot extent';
     if (dayLabel) {
       dayLabel.textContent = scene.day + ' UTC';

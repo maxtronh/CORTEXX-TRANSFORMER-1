@@ -69,7 +69,12 @@ function runApp({ noWebGL = false, noCesium = false, emptyImg = false, emptyHot 
         this.destroyed = false;
         this.scene = { globe: {}, requestRender() {}, renderError: { addEventListener() {} } };
         added.push('base');
-        this.imageryLayers = { addImageryProvider(provider) { added.push(provider.id); } };
+        this.imageryLayers = {
+          get length() { return added.length; },
+          get(index) { return added[index]; },
+          remove(layer) { added.splice(added.indexOf(layer), 1); },
+          addImageryProvider(provider) { added.push(provider.id); },
+        };
       }
       isDestroyed() { return this.destroyed; }
       destroy() { this.destroyed = true; destroyed++; }
@@ -162,7 +167,7 @@ test('loads the verified India preset, labels provenance and switches country/da
   assert.equal(ids['scene-date'].validationMessage, '');
   window.fire('pagehide');
   assert.equal(resources.size, 0);
-  assert.equal(destroyed(), 3);
+  assert.equal(destroyed(), 1, 'reuses one WebGL context across country and date switches');
 });
 
 test('distinguishes a transparent hotspot overlay from failed coverage in 3D', async () => {
