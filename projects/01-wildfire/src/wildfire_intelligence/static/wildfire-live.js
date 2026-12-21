@@ -5,6 +5,9 @@
   const caption = byId('caption'), rows = byId('rows'), filter = byId('filter');
   if (![load, auto, status, table, caption, rows, filter].every(Boolean)) return;
   let code, date, pending, timer, snapshot;
+  const question = byId('question');
+  const answer = byId('answer');
+  const form = byId('question-form');
   function publish(countryCode, features) {
     document.dispatchEvent(new CustomEvent('wildfire:firms-observations', {detail:{countryCode, features}}));
   }
@@ -13,6 +16,7 @@
     return Number.isFinite(stamp) ? new Date(stamp).toISOString() : 'Unavailable';
   }
   function render() {
+    if (answer) answer.textContent = snapshot ? 'Snapshot loaded. Ask one of the supported questions.' : 'Load recent observations first.';
     rows.replaceChildren();
     const all = snapshot?.features ?? [];
     const visible = filter.value === 'high' ? all.filter(f => f.properties?.confidence_level === 'high') : all;
@@ -99,6 +103,33 @@
   });
   document.addEventListener('visibilitychange', schedule);
   window.addEventListener('pagehide', () => { clearTimeout(timer); pending?.abort(); });
+  form?.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!answer || !question) return;
+    const q = question.value.toLowerCase().trim().replace(/[?!.]+$/, '').replace(/\s+/g, ' ');
+    const count = /^(count|how many detections|kitne detections|total detections)$/.test(q);
+    const recent = /^(latest|latest detection|latest observation|sabse recent)$/.test(q);
+    const high = /^(high confidence|high confidence detections)$/.test(q);
+    const power = /^(strongest frp|highest frp)$/.test(q);
+    if (![count, recent, high, power].some(Boolean)) {
+      answer.textContent = 'Unsupported question. Try count, latest detection, high confidence, or strongest FRP.';
+      return;
+    }
+    if (!snapshot) { answer.textContent = 'Load recent observations first.'; return; }
+    const props = snapshot.features.map(f => f.properties ?? {});
+    let value;
+    if (count) value = 'Detections: ' + props.length + '. A zero result does not confirm no fire.';
+    if (high) value = 'High-confidence detections: ' + props.filter(p => p.confidence_level === 'high').length + '.';
+    if (recent) {
+      const last = props.find(p => typeof p.acquired_at_utc === 'string' && Number.isFinite(Date.parse(p.acquired_at_utc)));
+      value = last ? 'Latest acquisition: ' + utc(last.acquired_at_utc) + '.' : 'No acquisition time available.';
+    }
+    if (power) {
+      const best = props.reduce((a, b) => Number.isFinite(b.frp_mw) && (!a || b.frp_mw > a.frp_mw) ? b : a, null);
+      value = best ? 'Strongest reported FRP: ' + best.frp_mw + ' MW at ' + utc(best.acquired_at_utc) + '.' : 'No FRP measurement available.';
+    }
+    answer.textContent = value + ' ' + code + ' regional snapshot; NASA FIRMS retrieved ' + utc(snapshot.metadata?.retrieved_at_utc) + '.';
+  });
   load.addEventListener('click', refresh);
   auto.addEventListener('change', schedule);
   filter.addEventListener('change', render);

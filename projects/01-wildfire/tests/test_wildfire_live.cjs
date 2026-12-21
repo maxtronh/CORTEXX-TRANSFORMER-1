@@ -14,7 +14,7 @@ test('FIRMS avoids stale responses, filters confidence, and explains missing ser
     replaceChildren(...items) { this.children=items; }
   }
   const doc=new EventTarget();
-  const ui=Object.fromEntries(['load','auto','status','table','caption','rows','filter'].map(n=>['firms-'+n,new Element()]));
+  const ui=Object.fromEntries(['load','auto','status','table','caption','rows','filter','question-form','question','answer'].map(n=>['firms-'+n,new Element()]));
   doc.getElementById=id=>ui[id];
   doc.createElement=()=>new Element();
   const calls=[], published=[];
@@ -36,7 +36,18 @@ test('FIRMS avoids stale responses, filters confidence, and explains missing ser
   ui['firms-filter'].value='high';ui['firms-filter'].dispatchEvent(new Event('change'));
   assert.equal(ui['firms-rows'].children.length,1);
   assert.equal(published.at(-1).features.length,1);
+  const ask = text => {
+    ui['firms-question'].value = text;
+    ui['firms-question-form'].dispatchEvent(new Event('submit', {cancelable:true}));
+    return ui['firms-answer'].textContent;
+  };
+  assert.match(ask('how many detections?'),/Detections: 2/);
+  assert.match(ask('high confidence'),/detections: 1/);
+  assert.match(ask('latest detection'),/10:00:00/);
+  assert.match(ask('strongest frp'),/No FRP/);
+  assert.match(ask('what caused the fire'),/Unsupported/);
   click();calls[2].resolve({ok:false,status:503});await flush();
   assert.match(ui['firms-status'].textContent,/key on the server/i);
   assert.equal(ui['firms-table'].hidden,true);
+  assert.match(ask('count'), /Load recent observations first/);
 });

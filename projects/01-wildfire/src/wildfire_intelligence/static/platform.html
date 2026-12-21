@@ -61,6 +61,12 @@
 <div class="firms-controls"><button type="button" id="firms-load" disabled>Load latest</button>
 <label><input id="firms-auto" type="checkbox" disabled> Refresh every 10 minutes while this page is open</label></div>
 <p id="firms-status" role="status">Select a country scene.</p>
+<form id="firms-question-form" aria-label="Ask about loaded observations">
+<label for="firms-question">Ask the loaded data: count, latest detection, high confidence, or strongest FRP.</label>
+<input id="firms-question" type="text" maxlength="100" required autocomplete="off">
+<button type="submit">Answer</button>
+<p id="firms-answer" role="status">Load recent observations first.</p>
+</form>
 <p id="firms-map-status" role="status"></p>
 <label for="firms-filter">Filter observations</label>
 <select id="firms-filter"><option value="all">All confidence levels</option><option value="high">High confidence only</option></select>

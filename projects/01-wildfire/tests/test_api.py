@@ -218,14 +218,17 @@ def test_live_firms_is_country_scoped_and_does_not_replace_legacy_snapshot():
             assert bbox == BoundingBox(west=68.1, south=6.7, east=97.5, north=37.1)
             assert days == 1 and start_date is None
             baseline = make_result()
-            return replace(baseline, bbox=bbox, start_date=None)
+            inside = replace(baseline.observations[0], longitude=79.1, latitude=21.1)
+            outside = replace(baseline.observations[1], longitude=-120.0, latitude=38.0)
+            return replace(baseline, bbox=bbox, start_date=None, observations=(inside, outside))
 
     with TestClient(create_app(firms_client=LiveStub(), db_path=":memory:")) as client:
         response = client.post("/api/v1/fires/live/in")
         assert response.status_code == 200
         data = response.json()
         assert data["type"] == "FeatureCollection"
-        assert len(data["features"]) == 2
+        assert len(data["features"]) == 1
+        assert data["features"][0]["geometry"]["coordinates"] == [79.1, 21.1]
         assert data["features"][0]["properties"]["acquired_at_utc"]
         assert data["metadata"]["retrieved_at_utc"]
         assert client.get("/api/v1/fires").status_code == 409

@@ -155,7 +155,11 @@ def create_app(
             raise HTTPException(
                 status_code=502, detail="NASA FIRMS observations could not be retrieved."
             ) from None
-        return _feature_collection(result.observations, result)
+        observations = tuple(
+            point for point in result.observations
+            if west <= point.longitude <= east and south <= point.latitude <= north
+        )
+        return _feature_collection(observations, result)
 
     @app.get("/api/v1/fires")
     def get_fires(
