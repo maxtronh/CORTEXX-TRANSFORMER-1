@@ -13,7 +13,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from starlette.staticfiles import StaticFiles
 
@@ -274,6 +274,11 @@ def create_app(
         )
 
     static_dir = Path(__file__).with_name("static")
+
+    @app.get("/platform", include_in_schema=False)
+    def platform() -> FileResponse:
+        return FileResponse(static_dir / "platform.html", media_type="text/html")
+
     app.mount("/", StaticFiles(directory=static_dir, html=True), name="dashboard")
 
     return app

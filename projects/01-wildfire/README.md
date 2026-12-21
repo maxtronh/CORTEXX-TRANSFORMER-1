@@ -41,6 +41,20 @@ The dashboard submits a bounded bounding box and a maximum five-day interval. FI
 requests use `FIRMS_MAP_KEY` on the backend. This unauthenticated prototype is intended
 for local use only and must not be exposed as a public service.
 
+## NASA 20X shared workspace
+
+Open `http://127.0.0.1:8000/platform` with the same local server. The project catalog
+lists all 20 modules; only Project 01 is integrated. The existing 2D dashboard
+remains at `/`.
+
+The 3D view replays Los Angeles on 2025-01-08 using regional NASA GIBS NOAA-20
+VIIRS imagery and thermal-anomaly overlays. It requires internet access for
+CesiumJS and NASA imagery, but no API key. The globe uses an ellipsoid; it does
+not render elevation. A fallback shows the same imagery in 2D if WebGL fails.
+Layer errors are distinct from a successful layer with no visible detections.
+This is not a live feed, a verified incident inventory, a fire perimeter, or a
+model prediction. No launch or deployment configuration changes are required.
+
 ## API
 
 - `GET /health` — process and key-configuration status (never returns the key).

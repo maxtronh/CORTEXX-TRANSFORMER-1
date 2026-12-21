@@ -182,3 +182,28 @@ def test_dashboard_and_static_assets_are_served():
     assert script.status_code == 200
     assert "MAP_KEY" in dashboard.text
     assert stylesheet.status_code == 200
+
+
+def test_platform_and_replay_assets_are_served_without_firms_key(monkeypatch):
+    monkeypatch.delenv("FIRMS_MAP_KEY", raising=False)
+
+    with TestClient(create_app(map_key="", db_path=":memory:")) as client:
+        platform = client.get("/platform")
+        assert platform.status_code == 200
+        assert platform.headers["content-type"].startswith("text/html")
+        assert 'id="project-list"' in platform.text
+        assert 'id="globe"' in platform.text
+
+        for path, media_type in (
+            ("/platform.css", "text/css"),
+            ("/platform.js", "javascript"),
+            ("/wildfire-globe.js", "javascript"),
+        ):
+            assert path in platform.text
+            asset = client.get(path)
+            assert asset.status_code == 200
+            assert media_type in asset.headers["content-type"]
+
+        assert 'href="/platform"' in client.get("/").text
+        assert client.get("/health").json()["firms_map_key_configured"] is False
+        assert client.get("/api/v1/fires").status_code == 409
