@@ -43,21 +43,54 @@ for local use only and must not be exposed as a public service.
 
 ## NASA 20X shared workspace
 
-Open `http://127.0.0.1:8000/platform` with the same local server. The project catalog
-lists all 20 modules; only Project 01 is integrated. The existing 2D dashboard
-remains at `/`.
+Open `http://127.0.0.1:8000/platform` with the same local server. The catalog
+lists all 20 projects; only Project 01 is integrated. The original observation
+dashboard remains available at `/`.
 
-The 3D view replays Los Angeles on 2025-01-08 using regional NASA GIBS NOAA-20
-VIIRS imagery and thermal-anomaly overlays. It requires internet access for
-CesiumJS and NASA imagery, but no API key. The globe uses an ellipsoid; it does
-not render elevation. A fallback shows the same imagery in 2D if WebGL fails.
-Layer errors are distinct from a successful layer with no visible detections.
-This is not a live feed, a verified incident inventory, a fire perimeter, or a
-model prediction. No launch or deployment configuration changes are required.
+Choose a country and a UTC scene date, then select **Load scene**. **Use sample date**
+returns to that country's verified replay. India is selected first. Each menu item
+is included because NASA GIBS returned a decodable true-color PNG and a decodable
+thermal-anomaly PNG, both with visible pixels, for the advertised sample. Other dates
+can be partial, empty, or unavailable. Each extent is a rectangular scene, not
+national boundaries, an exhaustive national map, or a coverage guarantee.
+
+| Country | Scene | Verified sample (UTC) |
+| --- | --- | --- |
+| India | India and neighboring areas | 2024-04-29 |
+| Angola | South-central Angola | 2024-08-24 |
+| Australia | Grampians, Australia | 2024-12-26 |
+| Brazil | Pantanal, Brazil | 2024-09-09 |
+| Canada | Quebec, Canada | 2023-06-07 |
+| Greece | Evros, Greece | 2023-08-22 |
+| Indonesia | Sumatra, Indonesia | 2023-09-28 |
+| Portugal | Central and northern Portugal | 2024-09-18 |
+| South Africa | Western Cape, South Africa | 2024-01-29 |
+| United States | Southern California, United States | 2025-01-08 |
+| Zambia | Western and central Zambia | 2024-08-24 |
+
+The replay uses NASA GIBS NOAA-20 VIIRS corrected reflectance and thermal anomalies.
+It needs internet access for CesiumJS and NASA imagery, but neither a plugin nor
+an API key. It uses an ellipsoid without elevation; if WebGL is unavailable the
+same observations can be viewed as 2D imagery or opened in NASA Worldview.
+A missing layer, an empty overlay, and visible pixels are presented separately.
+Hotspot pixels are not a count of verified fires, a perimeter, a live stream,
+or a forecast.
+
+For near-real-time observation rows and their capture timestamps, open the FIRMS
+observation dashboard and configure a free [NASA FIRMS MAP_KEY](https://firms.modaps.eosdis.nasa.gov/api/map_key)
+on the server. Do not put the key in browser code, source control, or chat.
+[NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) generally distributes global
+near-real-time products within three hours of observation, not three hours from
+the start of an event. No predictive model or independent field validation is
+provided by the replay.
+
+To validate the browser logic without internet or a GPU, run
+`node --test tests/test_wildfire_globe.cjs` from this directory.
 
 ## API
 
 - `GET /health` — process and key-configuration status (never returns the key).
+- `GET /api/v1/map-coverage` — packaged country replay extents, verified scene dates, and source layers; no credentials required.
 - `POST /api/v1/fires/refresh` — retrieve one FIRMS Area API query.
 - `GET /api/v1/fires` — GeoJSON observation points; supports confidence and date filters.
 - `GET /api/v1/fires/summary` — counts and descriptive FRP summaries.

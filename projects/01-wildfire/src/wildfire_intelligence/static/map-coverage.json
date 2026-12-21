@@ -1,0 +1,182 @@
+{
+  "countries": [
+    {
+      "code": "IN",
+      "name": "India",
+      "scene_name": "India and neighboring areas",
+      "bounds": [
+        68.1,
+        6.7,
+        97.5,
+        37.1
+      ],
+      "verified_date": "2024-04-29",
+      "size": [
+        768,
+        794
+      ]
+    },
+    {
+      "code": "AO",
+      "name": "Angola",
+      "scene_name": "South-central Angola",
+      "bounds": [
+        14,
+        -17,
+        23,
+        -9
+      ],
+      "verified_date": "2024-08-24",
+      "size": [
+        512,
+        384
+      ]
+    },
+    {
+      "code": "AU",
+      "name": "Australia",
+      "scene_name": "Grampians, Australia",
+      "bounds": [
+        141.5,
+        -38,
+        144,
+        -36.4
+      ],
+      "verified_date": "2024-12-26",
+      "size": [
+        768,
+        492
+      ]
+    },
+    {
+      "code": "BR",
+      "name": "Brazil",
+      "scene_name": "Pantanal, Brazil",
+      "bounds": [
+        -60,
+        -22,
+        -53,
+        -14
+      ],
+      "verified_date": "2024-09-09",
+      "size": [
+        768,
+        878
+      ]
+    },
+    {
+      "code": "CA",
+      "name": "Canada",
+      "scene_name": "Quebec, Canada",
+      "bounds": [
+        -83,
+        46,
+        -63,
+        55
+      ],
+      "verified_date": "2023-06-07",
+      "size": [
+        768,
+        346
+      ]
+    },
+    {
+      "code": "GR",
+      "name": "Greece",
+      "scene_name": "Evros, Greece",
+      "bounds": [
+        25.3,
+        40.6,
+        27,
+        41.7
+      ],
+      "verified_date": "2023-08-22",
+      "size": [
+        512,
+        384
+      ]
+    },
+    {
+      "code": "ID",
+      "name": "Indonesia",
+      "scene_name": "Sumatra, Indonesia",
+      "bounds": [
+        100,
+        -4,
+        108,
+        2
+      ],
+      "verified_date": "2023-09-28",
+      "size": [
+        768,
+        576
+      ]
+    },
+    {
+      "code": "PT",
+      "name": "Portugal",
+      "scene_name": "Central and northern Portugal",
+      "bounds": [
+        -9.1,
+        39.7,
+        -7.6,
+        41.5
+      ],
+      "verified_date": "2024-09-18",
+      "size": [
+        512,
+        384
+      ]
+    },
+    {
+      "code": "ZA",
+      "name": "South Africa",
+      "scene_name": "Western Cape, South Africa",
+      "bounds": [
+        17.9,
+        -34.65,
+        20.4,
+        -32.6
+      ],
+      "verified_date": "2024-01-29",
+      "size": [
+        512,
+        384
+      ]
+    },
+    {
+      "code": "US",
+      "name": "United States",
+      "scene_name": "Southern California, United States",
+      "bounds": [
+        -119.5,
+        33.5,
+        -117,
+        34.75
+      ],
+      "verified_date": "2025-01-08",
+      "size": [
+        768,
+        384
+      ]
+    },
+    {
+      "code": "ZM",
+      "name": "Zambia",
+      "scene_name": "Western and central Zambia",
+      "bounds": [
+        23,
+        -17,
+        32,
+        -9
+      ],
+      "verified_date": "2024-08-24",
+      "size": [
+        512,
+        384
+      ]
+    }
+  ],
+  "imagery_layer": "VIIRS_NOAA20_CorrectedReflectance_TrueColor",
+  "hotspot_layer": "VIIRS_NOAA20_Thermal_Anomalies_375m_All"
+}

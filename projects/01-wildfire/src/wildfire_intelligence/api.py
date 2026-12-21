@@ -19,6 +19,7 @@ from starlette.staticfiles import StaticFiles
 
 from .analysis import cluster_observations, filter_observations, summarize_observations
 from .firms import FirmsApiError, FirmsClient
+from .map_coverage import MapCoverage, load_map_coverage
 from .models import (
     BoundingBox,
     ConfidenceLevel,
@@ -87,6 +88,11 @@ def create_app(
     app.state.query_store = query_store
     app.state.query_result = query_store.load_latest()
     app.state.result_lock = threading.RLock()
+
+    @app.get("/api/v1/map-coverage")
+    def map_coverage() -> MapCoverage:
+        """Return verified historical regional presets, not nationwide live coverage."""
+        return load_map_coverage()
 
     @app.get("/health")
     def health() -> dict[str, Any]:
