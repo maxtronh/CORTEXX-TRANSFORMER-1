@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water Resource Intelligence · NASA 20X</title>
+<style>
+:root{color-scheme:dark;background:#101d2a;color:#edf6ff;font:16px/1.5 system-ui}body{max-width:64rem;margin:2rem auto;padding:0 1rem}form{display:flex;flex-wrap:wrap;gap:1rem}label{display:grid}select,input{font:inherit}svg{width:100%;background:#1a2d40;border-radius:.55rem;margin-top:1rem}.notice{background:#443820;border-radius:.45rem;padding:.7rem 1rem}table{border-collapse:collapse;width:100%;max-width:50rem}th,td{text-align:left;padding:.55rem;border-bottom:1px solid #4c6479}.table{overflow:auto}dt{font-weight:bold}dd{margin:0 0 .5rem}p{max-width:76ch}
+</style></head><body>
+<h1>Reservoir surface extent</h1>
+<p class="notice"><strong>Synthetic classifications.</strong> This is a fictional reservoir, not a measurement of water levels, depth, volume, availability or forecast.</p>
+<form id="controls">
+<label>Earlier scene<select id="earlier"></select></label>
+<label>Later scene<select id="later"></select></label>
+<label>Map layer<select id="layer"><option value="change">Change where both scenes are valid</option><option value="earlier">Earlier classification</option><option value="later">Later classification</option></select></label>
+<label>Camera rotation<input id="turn" type="range" min="-180" max="180" value="-28"></label>
+<label>Camera elevation<input id="pitch" type="range" min="14" max="70" value="42"></label>
+</form>
+<p id="notice" role="status"></p>
+<svg viewBox="0 0 800 400" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Perspective view of an equal-area reservoir grid</title><desc id="map-desc">Each square represents one cell. The 2D tables summarize the classifications and changes; no heights encode water depth.</desc><g id="grid"></g></svg>
+<p id="legend"></p>
+<dl id="change"></dl>
+<div class="table"><table><caption>Per-scene classification coverage</caption><thead><tr><th scope="col">Date</th><th scope="col">Valid cells</th><th scope="col">Classified water</th><th scope="col">Possible extent</th></tr></thead><tbody id="scenes"></tbody></table></div>
+<p>Possible extent uses all unknown cells as dry for the lower bound and as water for the upper bound. This is a missing-data bound, not a confidence interval.</p>
+<script type="module" src="./view.mjs"></script></body></html>
