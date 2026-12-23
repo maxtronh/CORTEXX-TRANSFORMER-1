@@ -16,3 +16,12 @@ Select reef sites and a study period; pin sea-surface-temperature/OceanColor pro
 
 ## Validation
 Identify independent reef surveys or bleaching observations matched to the chosen sites and dates before making ecological or predictive claims.
+
+## Offline environmental heat-exposure draft
+
+Serve the root checkout locally (e.g. `python -m http.server 8000`) and open `/projects/14-coral-reef/demo/`. The 3D cross-section contains four imaginary sites and exaggerated mock depths. Ordinary 2D controls and tables compare daily synthetic SST from two distinct seven-day windows against fixed fixture baselines.
+
+For a complete window, the illustrative exposure is the sum of positive daily SST differences from the site baseline in °C·days. If any day is masked, the total is unavailable rather than interpolated or filled with zero. This demo does not implement NOAA Degree Heating Weeks, bleaching prediction, ecosystem diagnosis, a reef survey or operational guidance.
+
+The read-only, undeployed `supabase/functions/p14-reef` source serves the catalog (GET) and one daily window (`?end=2025-07-14`). The demo uses the local shared module, no network, credentials or database. Later work must verify climatology, observation quality, scale, and independent references. Tests, browser verification and deployment were deferred.
+
