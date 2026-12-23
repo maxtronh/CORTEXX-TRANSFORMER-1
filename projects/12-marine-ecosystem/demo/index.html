@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marine ecosystem indicators · NASA 20X</title><style>
+:root{color-scheme:dark;background:#111d2b;color:#edf6ff;font:16px/1.5 system-ui}body{max-width:60rem;margin:2rem auto;padding:0 1rem}form{display:flex;flex-wrap:wrap;gap:1rem}label{display:grid}select,input{font:inherit}svg{width:100%;background:#1b3046;border-radius:.5rem;margin-top:1rem}.flag{background:#45371f;padding:.7rem 1rem;border-radius:.5rem}p{max-width:73ch}dt{font-weight:bold}dd{margin:0 0 .6rem}
+</style></head><body><h1>Marine ecosystem indicators</h1>
+<p class="flag"><strong>Synthetic coastal grid.</strong> Not real ocean observations, a bloom alert, or an assessment of ecosystem health.</p>
+<form id="controls"><label>Fixture month<select id="month"></select></label>
+<label>Map layer<select id="metric"><option value="chlorophyll">Chlorophyll-a</option><option value="sst">Sea-surface temperature</option><option value="ratio">Chlorophyll vs same-month baseline</option></select></label>
+<label>Camera rotation<input id="angle" type="range" min="-180" max="180" value="-26"></label>
+<label>Inspect tile<select id="tile"></select></label></form>
+<svg viewBox="0 0 780 400" role="img" aria-labelledby="title desc"><title id="title">Rotatable synthetic coastal indicator grid</title>
+<desc id="desc">Only the map uses perspective. Columns show the selected indicator, not bathymetry. The pixel inspection control lists data values below.</desc><g id="plot"></g></svg>
+<p id="legend"></p><p id="coverage" role="status"></p>
+<dl><dt>Selected tile</dt><dd id="detail"></dd><dt>Means on common valid coverage</dt><dd id="paired"></dd></dl>
+<p>The baseline is the median of at least three synthetic observations from the same calendar month in earlier years. Missing cells remain missing. The demo does not classify a biological event.</p>
+<script type="module" src="./view.mjs"></script></body></html>
