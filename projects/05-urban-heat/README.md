@@ -32,3 +32,23 @@ python -m pip install -e ".[dev]"
 pytest
 uvicorn urban_heat_intelligence.api:app --reload --port 8005
 ```
+
+## Code-only offline 3D viewer and Supabase boundary
+
+The original API, NASA POWER connector, models and dashboard remain unchanged.
+The additive exporter reads only the existing synthetic Nagpur pipeline. It writes
+a new versioned JSON file without making a provider request or replacing an existing
+file. The 3D map uses relative column height for the chosen metric, not terrain,
+and consumes the export locally without uploading it.
+
+For the later verification pass, run this from the project directory after the
+existing package setup: `python -m urban_heat_intelligence.offline_map_export --output heat-demo.json`.
+Then use the existing local app's `/static/heat-map.html` and select the export.
+LST and surface anomalies are not air temperature, health-risk measures or actual
+Nagpur observations.
+
+The Supabase draft endpoint `p05-urban-heat/summarize` accepts a bounded synthetic
+export and returns unweighted summary statistics. It is source only and does not
+replace, migrate or validate the Python model. It is not connected to the UI,
+external feeds or a database. No tests or browser smoke runs were performed,
+nothing was deployed, and no live products were connected during this pass.
