@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aerosol swath comparison · NASA 20X</title>
+<style>
+:root{color-scheme:dark;background:#101b29;color:#eef5ff;font:16px/1.5 system-ui}body{max-width:59rem;margin:2rem auto;padding:0 1rem}form{display:flex;gap:1rem;flex-wrap:wrap}label{display:grid}input,select{font:inherit}svg{width:100%;background:#203249;border-radius:.5rem;margin-top:1rem}.notice{background:#493922;padding:.6rem 1rem;border-radius:.45rem}p{max-width:72ch}dd{margin:0 0 .6rem}dt{font-weight:bold}
+</style></head><body><h1>Aerosol swath comparison</h1>
+<p class="notice"><strong>Synthetic AOD and wind.</strong> Not a confirmed dust event, surface concentration, health advisory or trajectory.</p>
+<form id="controls"><label>Earlier UTC frame<select id="earlier"></select></label><label>Later UTC frame<select id="later"></select></label>
+<label>Map frame<select id="shown"><option value="first">Earlier</option><option value="second" selected>Later</option></select></label>
+<label>Map rotation<input type="range" id="angle" value="-24" min="-180" max="180"></label></form>
+<svg viewBox="0 0 780 380" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Rotatable synthetic aerosol swath</title><desc id="map-desc">Warmer colors and taller columns represent larger AOD. Gray tiles are masked; column height is not aerosol altitude.</desc><g id="plot"></g></svg>
+<p>Gold: larger aerosol optical depth · gray: masked. Column height is an AOD graphic, not a physical plume height.</p>
+<dl><dt>Matched-footprint diagnostic</dt><dd id="shift" role="status"></dd><dt>Wind context for displayed frame</dt><dd id="wind"></dd></dl>
+<p>Wind is a separate fictional contextual reading, not used to derive displacement. The centroid compares excess AOD on the same valid pixels; it does not follow individual particles.</p>
+<script type="module" src="./view.mjs"></script></body></html>
