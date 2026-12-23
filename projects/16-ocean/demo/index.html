@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ocean sea level anomaly · NASA 20X</title><style>
+:root{color-scheme:dark;background:#111c2b;color:#eff7ff;font:16px/1.5 system-ui}body{max-width:58rem;margin:2rem auto;padding:0 1rem}form{display:flex;gap:1rem;flex-wrap:wrap}label{display:grid}select,input{font:inherit}svg{width:100%;background:#1d3047;border-radius:.5rem;margin-top:1rem}.flag{background:#48391f;padding:.7rem 1rem;border-radius:.5rem}p{max-width:75ch}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.5rem;border-bottom:1px solid #526a82}
+</style></head><body><h1>Ocean sea level anomaly</h1>
+<p class="flag"><strong>Synthetic samples.</strong> Relative to a fictional mean sea surface, not tidal heights, coastal flood risk, absolute depth or a forecast.</p>
+<form id="control"><label>Snapshot<select id="date"></select></label><label>Region<select id="region"><option value="all">All mock tiles</option><option value="north">Northern band</option><option value="south">Southern band</option></select></label>
+<label>Map rotation<input type="range" id="angle" min="-36" max="36" value="-15"></label><label><span>Common footprint only</span><input type="checkbox" id="common"></label></form>
+<svg viewBox="0 0 760 390" role="img" aria-labelledby="map-title map-desc"><title id="map-title">3D curved sea-level anomaly grid</title><desc id="map-desc">Red tiles show positive anomalies; blue tiles negative; gray tiles unavailable. Heights are visually exaggerated.</desc><g id="plot"></g></svg>
+<p>Warm: above reference · blue: below · grey: masked or hidden by footprint filter. Vertical differences are exaggerated.</p>
+<p id="coverage" role="status"></p>
+<table><caption>Area-weighted time series on identical coverage</caption><thead><tr><th scope="col">Date</th><th scope="col">Snapshot valid cells</th><th scope="col">Fixed-footprint mean (cm)</th></tr></thead><tbody id="series"></tbody></table>
+<p>Regional means use only cells valid in every date. Cell weights follow latitude-dependent area. A small regional series does not imply a trend or forecast.</p>
+<script type="module" src="./view.mjs"></script></body></html>
