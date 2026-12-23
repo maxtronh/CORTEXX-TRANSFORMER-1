@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEO Analytics · 3D orbit geometry</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#0c1625;color:#eef6fa}body{max-width:64rem;margin:2rem auto;padding:0 1rem}p{max-width:74ch}.notice{padding:.7rem 1rem;background:#48381f;border-radius:.4rem}form{display:flex;gap:1rem;flex-wrap:wrap}label{display:grid}input,select{font:inherit}svg{width:100%;background:#142235;margin-top:1rem;border-radius:.5rem}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1rem}dt{color:#b4cce1}dd{margin:0;font-weight:bold}
+</style></head>
+<body>
+<h1>3D orbit geometry</h1>
+<p class="notice"><strong>Synthetic examples.</strong> Not live tracking, an ephemeris, a close-approach forecast or an impact-risk assessment.</p>
+<form id="controls">
+<label>Demo orbit <select id="object"></select></label>
+<label>Camera azimuth <input id="azimuth" type="range" min="-180" max="180" value="-35"></label>
+<label>Camera elevation <input id="elevation" type="range" min="0" max="90" value="34"></label>
+<label>Sample angle (true anomaly) <input id="anomaly" type="range" min="0" max="359" value="35"></label>
+</form>
+<svg viewBox="0 0 840 460" role="img" aria-labelledby="map-title map-desc">
+<title id="map-title">Rotatable Sun-centered orbital geometry</title>
+<desc id="map-desc">The turquoise orbit is projected from three coordinates. The dashed ring shows 1 astronomical unit in the reference plane. Purple markers show plane crossings when present.</desc>
+<g id="plot"></g></svg>
+<p>Yellow: Sun. Dashed ring: 1 AU reference, not Earth's position. Turquoise: synthetic ellipse. Purple: plane crossings. White: sample point.</p>
+<dl id="facts"></dl>
+<p>The sample slider changes angle, not date or time. View scale is fixed across examples, and marker sizes are for legibility only.</p>
+<script type="module" src="./viewer.mjs"></script>
+</body></html>
