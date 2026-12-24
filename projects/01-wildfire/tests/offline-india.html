@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'none'">
+<title>India observations offline test</title>
+<h1>Synthetic India observations</h1>
+<p>Offline test of the table and map event. No imagery or live data.</p>
+<button id="firms-load">Load fixture</button>
+<input hidden type="checkbox" id="firms-auto">
+<select id="firms-filter"><option value="all">All</option><option value="high">High</option></select>
+<p id="firms-status"></p><output></output>
+<table id="firms-table"><caption id="firms-caption"></caption>
+<thead><tr><th>UTC</th><th>Latitude</th><th>Longitude</th><th>Confidence</th><th>MW</th></tr></thead>
+<tbody id="firms-rows"></tbody></table>
+<script>window.cortexWildfireHosted=true;</script>
+<script src="../src/wildfire_intelligence/static/wildfire-live.js"></script>
+<script>
+const features=['high','low'].map((confidence_level,i)=>({
+  type:'Feature',geometry:{type:'Point',coordinates:[79+i,21]},
+  properties:{confidence_level,acquired_at_utc:'2025-01-01T10:00:00Z',frp_mw:6}
+}));
+CortexWildfire.useSupabase({
+  auth:{onAuthStateChange(fn){
+    fn('INITIAL_SESSION',{user:{id:'fixture',is_anonymous:false},expires_at:Date.now()/1000+3600});
+    return {data:{subscription:{unsubscribe(){}}}};
+  }},
+  functions:{async invoke(name,options){
+    if(name!=='p01-wildfire?region=IN'||options.method!=='GET') throw Error();
+    return {data:{type:'FeatureCollection',features,metadata:{
+      region:'IN',source:'VIIRS_NOAA20_NRT',synthetic:true,retrieved_at_utc:'2025-01-01T12:00:00Z'
+    }}};
+  }}
+});
+document.addEventListener('wildfire:firms-observations',e=>{
+  document.querySelector('output').textContent=e.detail.features.length+' points in the map event';
+});
+document.dispatchEvent(new CustomEvent('wildfire:scene',{detail:{countryCode:'IN',bounds:[68.1,6.7,97.5,37.1]}}));
+document.querySelector('button').click();
+</script>

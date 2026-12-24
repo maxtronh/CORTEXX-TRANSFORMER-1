@@ -41,9 +41,65 @@ The dashboard submits a bounded bounding box and a maximum five-day interval. FI
 requests use `FIRMS_MAP_KEY` on the backend. This unauthenticated prototype is intended
 for local use only and must not be exposed as a public service.
 
+## NASA 20X shared workspace
+
+Open `http://127.0.0.1:8000/platform` with the same local server. The catalog
+lists all 20 projects; only Project 01 is integrated. The original observation
+dashboard remains available at `/`.
+
+Choose a country and a UTC scene date, then select **Load scene**. **Use sample date**
+returns to that country's verified replay. India is selected first. Each menu item
+is included because NASA GIBS returned a decodable true-color PNG and a decodable
+thermal-anomaly PNG, both with visible pixels, for the advertised sample. Other dates
+can be partial, empty, or unavailable. Each extent is a rectangular scene, not
+national boundaries, an exhaustive national map, or a coverage guarantee.
+
+| Country | Scene | Verified sample (UTC) |
+| --- | --- | --- |
+| India | India and neighboring areas | 2024-04-29 |
+| Angola | South-central Angola | 2024-08-24 |
+| Australia | Grampians, Australia | 2024-12-26 |
+| Brazil | Pantanal, Brazil | 2024-09-09 |
+| Canada | Quebec, Canada | 2023-06-07 |
+| Greece | Evros, Greece | 2023-08-22 |
+| Indonesia | Sumatra, Indonesia | 2023-09-28 |
+| Portugal | Central and northern Portugal | 2024-09-18 |
+| South Africa | Western Cape, South Africa | 2024-01-29 |
+| United States | Southern California, United States | 2025-01-08 |
+| Zambia | Western and central Zambia | 2024-08-24 |
+
+The replay uses NASA GIBS NOAA-20 VIIRS corrected reflectance and thermal anomalies.
+It needs internet access for CesiumJS and NASA imagery, but neither a plugin nor
+an API key. It uses an ellipsoid without elevation; if WebGL is unavailable the
+same observations can be viewed as 2D imagery or opened in NASA Worldview.
+A missing layer, an empty overlay, and visible pixels are presented separately.
+Hotspot pixels are not a count of verified fires, a perimeter, a live stream,
+or a forecast.
+
+Use **Load latest** in the 3D workspace for recent FIRMS points and their
+UTC capture timestamps. The selected regional preset is queried for one day;
+the background imagery keeps its independently selected date. Optional refresh
+runs every ten minutes while the page is visible. The confidence filter applies
+to both the table and markers; the table shows up to 100 rows and the map up to
+1,000 points. The original FIRMS observation dashboard remains at `/`.
+
+Configure a free [NASA FIRMS MAP_KEY](https://firms.modaps.eosdis.nasa.gov/api/map_key)
+on the server for this feature. No key is required for dated replay. Do not put
+the key in browser code, source control, or chat. This local prototype is not
+ready for public exposure without authentication and shared rate limits.
+[NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) generally distributes global
+near-real-time products within three hours of observation, not three hours from
+the start of an event. No predictive model or independent field validation is
+provided by the replay.
+
+To validate the browser logic without internet or a GPU, run
+`node --test tests/test_wildfire_globe.cjs` from this directory.
+
 ## API
 
 - `GET /health` — process and key-configuration status (never returns the key).
+- `POST /api/v1/fires/live/{country_code}` — latest available NOAA-20 points for one preset; does not replace the legacy snapshot.
+- `GET /api/v1/map-coverage` — packaged country replay extents, verified scene dates, and source layers; no credentials required.
 - `POST /api/v1/fires/refresh` — retrieve one FIRMS Area API query.
 - `GET /api/v1/fires` — GeoJSON observation points; supports confidence and date filters.
 - `GET /api/v1/fires/summary` — counts and descriptive FRP summaries.

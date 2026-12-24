@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gibs.earthdata.nasa.gov; connect-src 'self' blob: https://gibs.earthdata.nasa.gov; font-src 'self' data:">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1217">
+<title>NASA 20X | Wildfire Intelligence</title>
+<link rel="stylesheet" href="/cesium-1.148.1/Widgets/widgets.css">
+<link rel="stylesheet" href="/platform.css">
+<script defer src="/platform.js"></script>
+<script defer src="/wildfire-live.js"></script>
+<script defer src="/wildfire-globe.js"></script>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to wildfire workspace</a>
+<header class="masthead">
+<a class="brand" href="/platform"><span class="mark" aria-hidden="true">20X</span> NASA 20X</a>
+<span class="product">Independent Earth &amp; space research workspace</span>
+<a class="legacy" href="/">FIRMS observation dashboard</a>
+</header>
+<div class="layout">
+<aside class="catalog" aria-labelledby="catalog-title">
+<p class="overline">Workspace</p><h2 id="catalog-title">Projects <small>20</small></h2>
+<label for="project-filter">Filter projects</label>
+<input type="search" id="project-filter" placeholder="Name or number" aria-controls="project-list">
+<p id="catalog-count" class="result-count" role="status">20 projects · 1 integrated</p>
+<nav aria-label="Project catalog"><ol id="project-list"></ol></nav>
+<noscript><p>Enable JavaScript to browse the project catalog and use the globe.</p></noscript>
+</aside>
+<main id="workspace" tabindex="-1">
+<p class="overline accent">01 / 20 · Earth observations</p>
+<h1>Wildfire Intelligence</h1>
+<p class="intro">Explore NASA satellite imagery and thermal observations on a 3D globe, starting with India. Browse supported country scenes by date without a key, or use the separate <a href="/">FIRMS observation dashboard</a> for near-real-time queries when a server key is configured.</p>
+<section class="scene" aria-labelledby="scene-title">
+<header class="scene-header">
+<div><p class="overline">Dated satellite imagery</p><h2 id="scene-title">Select a country scene</h2></div>
+<div class="badge">Scene date: <time id="scene-day">Not loaded</time></div>
+</header>
+<form id="scene-controls" class="scene-controls" aria-label="Satellite scene selection" aria-describedby="scene-control-help">
+  <div class="scene-field"><label for="country-select">Country</label><select id="country-select" name="country" disabled><option value="">Loading supported scenes…</option></select></div>
+  <div class="scene-field"><label for="scene-date">Scene date (UTC)</label><input id="scene-date" name="date" type="date" required disabled></div>
+  <button id="apply-scene" type="submit" disabled>Load scene</button>
+  <button id="sample-date" type="button" disabled>Use sample date</button>
+  <p id="scene-control-help">Only supported countries are listed. The image covers a selected region, not necessarily the whole country. Satellite coverage varies by day; an empty overlay does not confirm an absence of fires.</p>
+  <p id="scene-controls-status" role="status"></p>
+</form>
+<div id="globe" role="region" aria-labelledby="scene-title" aria-describedby="globe-help"></div>
+<div class="scene-footer">
+<p id="globe-help">Rotate, pan or zoom in 3D when supported. Elevation is not shown. <a id="worldview-link" hidden>Open this scene in NASA Worldview</a></p>
+<div class="map-controls">
+<p id="globe-mode" role="status">Loading map</p>
+<button id="reset-globe" type="button" disabled>Reset view</button>
+<button id="retry-globe" type="button">Retry map</button>
+</div>
+</div>
+</section>
+<section class="layers" aria-labelledby="firms-live-title">
+<p class="overline">Recent detections · separate from the dated GIBS scene</p>
+<h2 id="firms-live-title">NASA FIRMS observations</h2>
+<p>Checks the selected regional preset for the latest one-day feed. Requires a server-side FIRMS key. These are satellite detections, not verified incidents, perimeters, or forecasts.</p>
+<div class="firms-controls"><button type="button" id="firms-load" disabled>Load latest</button>
+<label><input id="firms-auto" type="checkbox" disabled> Refresh every 10 minutes while this page is open</label></div>
+<p id="firms-status" role="status">Select a country scene.</p>
+<form id="firms-question-form" aria-label="Ask about loaded observations">
+<label for="firms-question">Ask the loaded data: count, latest detection, high confidence, or strongest FRP.</label>
+<input id="firms-question" type="text" maxlength="100" required autocomplete="off">
+<button type="submit">Answer</button>
+<p id="firms-answer" role="status">Load recent observations first.</p>
+</form>
+<p id="firms-map-status" role="status"></p>
+<label for="firms-filter">Filter observations</label>
+<select id="firms-filter"><option value="all">All confidence levels</option><option value="high">High confidence only</option></select>
+<div class="firms-table" id="firms-table" hidden tabindex="0" role="region" aria-label="Recent observation results">
+<table><caption id="firms-caption"></caption><thead><tr><th scope="col">Acquired (UTC)</th><th scope="col">Latitude</th><th scope="col">Longitude</th><th scope="col">Confidence</th><th scope="col">FRP (MW)</th></tr></thead><tbody id="firms-rows"></tbody></table>
+</div>
+<p>Blue markers represent recent observations. The background imagery retains its selected date.</p>
+</section>
+<section class="layers" aria-labelledby="layers-title">
+<p class="overline">Provenance</p><h2 id="layers-title">Scene layers</h2>
+<div class="layer-grid">
+<article><h3>True-color imagery</h3><p>NOAA-20 VIIRS corrected reflectance, NASA GIBS.</p><p class="layer-status" id="imagery-status" role="status">Waiting for the globe.</p></article>
+<article><h3>Thermal anomalies</h3><p>NOAA-20 VIIRS 375 m active-fire observations, NASA GIBS.</p><p class="layer-status" id="hotspot-status" role="status">Waiting for the globe.</p></article>
+</div>
+<p class="caution">Satellite hotspots are observations, not verified incidents, fire perimeters or forecasts. No displayed hotspot does not mean no fire. Scene date is UTC. This viewer does not stream live video or provide emergency guidance.</p>
+</section>
+</main>
+</div>
+</body>
+</html>

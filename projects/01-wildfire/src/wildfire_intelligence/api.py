@@ -13,12 +13,13 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from starlette.staticfiles import StaticFiles
 
 from .analysis import cluster_observations, filter_observations, summarize_observations
 from .firms import FirmsApiError, FirmsClient
+from .map_coverage import MapCoverage, load_map_coverage
 from .models import (
     BoundingBox,
     ConfidenceLevel,
@@ -88,6 +89,11 @@ def create_app(
     app.state.query_result = query_store.load_latest()
     app.state.result_lock = threading.RLock()
 
+    @app.get("/api/v1/map-coverage")
+    def map_coverage() -> MapCoverage:
+        """Return verified historical regional presets, not nationwide live coverage."""
+        return load_map_coverage()
+
     @app.get("/health")
     def health() -> dict[str, Any]:
         with app.state.result_lock:
@@ -129,6 +135,31 @@ def create_app(
         with app.state.result_lock:
             app.state.query_result = result
         return _query_metadata(result)
+
+    @app.post("/api/v1/fires/live/{country_code}")
+    def live_fires(country_code: str) -> dict[str, Any]:
+        code = country_code.upper()
+        scene = next((item for item in load_map_coverage().countries if item.code == code), None)
+        if scene is None:
+            raise HTTPException(status_code=404, detail="Unknown wildfire country preset.")
+        firms_client = app.state.firms_client
+        if firms_client is None:
+            raise HTTPException(status_code=503, detail="FIRMS_MAP_KEY is not configured.")
+        west, south, east, north = scene.bounds
+        bbox = BoundingBox(west=west, south=south, east=east, north=north)
+        try:
+            result = firms_client.fetch_area(
+                FirmsSource.VIIRS_NOAA20_NRT, bbox, days=1, start_date=None
+            )
+        except FirmsApiError:
+            raise HTTPException(
+                status_code=502, detail="NASA FIRMS observations could not be retrieved."
+            ) from None
+        observations = tuple(
+            point for point in result.observations
+            if west <= point.longitude <= east and south <= point.latitude <= north
+        )
+        return _feature_collection(observations, result)
 
     @app.get("/api/v1/fires")
     def get_fires(
@@ -274,6 +305,11 @@ def create_app(
         )
 
     static_dir = Path(__file__).with_name("static")
+
+    @app.get("/platform", include_in_schema=False)
+    def platform() -> FileResponse:
+        return FileResponse(static_dir / "platform.html", media_type="text/html")
+
     app.mount("/", StaticFiles(directory=static_dir, html=True), name="dashboard")
 
     return app

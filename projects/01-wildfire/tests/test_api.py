@@ -182,3 +182,75 @@ def test_dashboard_and_static_assets_are_served():
     assert script.status_code == 200
     assert "MAP_KEY" in dashboard.text
     assert stylesheet.status_code == 200
+
+
+def test_platform_and_replay_assets_are_served_without_firms_key(monkeypatch):
+    monkeypatch.delenv("FIRMS_MAP_KEY", raising=False)
+
+    with TestClient(create_app(map_key="", db_path=":memory:")) as client:
+        platform = client.get("/platform")
+        assert platform.status_code == 200
+        assert platform.headers["content-type"].startswith("text/html")
+        assert 'id="project-list"' in platform.text
+        assert 'id="globe"' in platform.text
+
+        for path, media_type in (
+            ("/platform.css", "text/css"),
+            ("/platform.js", "javascript"),
+            ("/wildfire-globe.js", "javascript"),
+        ):
+            assert path in platform.text
+            asset = client.get(path)
+            assert asset.status_code == 200
+            assert media_type in asset.headers["content-type"]
+
+        assert 'href="/platform"' in client.get("/").text
+        assert client.get("/health").json()["firms_map_key_configured"] is False
+        assert client.get("/api/v1/fires").status_code == 409
+
+
+def test_live_firms_is_country_scoped_and_does_not_replace_legacy_snapshot():
+    from dataclasses import replace
+
+    class LiveStub:
+        def fetch_area(self, source, bbox, *, days, start_date):
+            assert source is FirmsSource.VIIRS_NOAA20_NRT
+            assert bbox == BoundingBox(west=68.1, south=6.7, east=97.5, north=37.1)
+            assert days == 1 and start_date is None
+            baseline = make_result()
+            inside = replace(baseline.observations[0], longitude=79.1, latitude=21.1)
+            outside = replace(baseline.observations[1], longitude=-120.0, latitude=38.0)
+            return replace(baseline, bbox=bbox, start_date=None, observations=(inside, outside))
+
+    with TestClient(create_app(firms_client=LiveStub(), db_path=":memory:")) as client:
+        response = client.post("/api/v1/fires/live/in")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["type"] == "FeatureCollection"
+        assert len(data["features"]) == 1
+        assert data["features"][0]["geometry"]["coordinates"] == [79.1, 21.1]
+        assert data["features"][0]["properties"]["acquired_at_utc"]
+        assert data["metadata"]["retrieved_at_utc"]
+        assert client.get("/api/v1/fires").status_code == 409
+
+
+def test_live_firms_reports_missing_key_and_rejects_unknown_preset(monkeypatch):
+    monkeypatch.delenv("FIRMS_MAP_KEY", raising=False)
+    with TestClient(create_app(map_key="", db_path=":memory:")) as client:
+        assert client.post("/api/v1/fires/live/ZZ").status_code == 404
+        response = client.post("/api/v1/fires/live/IN")
+        assert response.status_code == 503
+        assert "FIRMS_MAP_KEY" in response.json()["detail"]
+
+
+def test_live_firms_does_not_disclose_upstream_error():
+    from wildfire_intelligence.firms import FirmsApiError
+
+    class Fails:
+        def fetch_area(self, *_args, **_kwargs):
+            raise FirmsApiError("opaque upstream text")
+
+    with TestClient(create_app(firms_client=Fails(), db_path=":memory:")) as client:
+        response = client.post("/api/v1/fires/live/IN")
+        assert response.status_code == 502
+        assert "opaque upstream text" not in response.text
