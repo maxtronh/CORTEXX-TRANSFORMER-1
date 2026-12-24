@@ -1,0 +1,38 @@
+name: P01 Wildfire reviewed integration
+on:
+  pull_request:
+    paths:
+      - 'projects/01-wildfire/**'
+      - 'supabase/functions/p01-wildfire/**'
+      - '.github/workflows/p01-wildfire-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: projects/01-wildfire
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install reviewed module test dependencies
+        run: python -m pip install -e ".[dev]" playwright==1.55.0
+      - name: Verify and build local Cesium assets
+        run: python vendor_cesium.py
+      - name: Python tests
+        run: python -m pytest -p no:cacheprovider
+      - name: JavaScript and Edge Function contract tests
+        run: node --test tests/test_wildfire_globe.cjs tests/test_wildfire_live.cjs tests/test_edge.mjs tests/test_p01_wildfire_cors.mjs
+      - name: Offline browser WebGL2 and logout integration
+        shell: pwsh
+        run: |
+          $env:WF_EVIDENCE = $env:RUNNER_TEMP
+          python tests/browser_offline.py

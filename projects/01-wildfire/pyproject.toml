@@ -21,7 +21,7 @@ dev = ["httpx>=0.27", "pytest>=8.0", "ruff>=0.6"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-wildfire_intelligence = ["static/*"]
+wildfire_intelligence = ["static/*", "static/cesium-1.148.1/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

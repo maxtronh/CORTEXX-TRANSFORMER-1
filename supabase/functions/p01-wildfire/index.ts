@@ -4,11 +4,34 @@ const catalog = regions as Record<string, number[]>;
 type Snapshot = { type: string; features: unknown[]; metadata: Record<string, unknown>; expires: number };
 const cache = new Map<string, Snapshot>();
 const pending = new Map<string, Promise<Snapshot>>();
-const send = (value: unknown, status = 200, extra: Record<string,string> = {}) =>
-  Response.json(value, { status, headers: { "Cache-Control": "no-store", ...extra } });
-
 Deno.serve(async (request: Request) => {
-  if (request.method !== "GET") return send({error:"method_not_allowed"},405,{Allow:"GET"});
+  const origin = request.headers.get("Origin");
+  const allowedOrigins = (Deno.env.get("WILDFIRE_ALLOWED_ORIGINS") ?? "")
+    .split(",").map(value => value.trim()).filter(value => {
+      try {
+        const url = new URL(value);
+        return ["https:", "http:"].includes(url.protocol) && url.origin === value;
+      } catch { return false; }
+    });
+  const headers: Record<string,string> = { "Cache-Control": "no-store", "Vary": "Origin" };
+  const send = (value: unknown, status = 200, extra: Record<string,string> = {}) =>
+    Response.json(value, { status, headers: { ...headers, ...extra } });
+  if (origin !== null && !allowedOrigins.includes(origin)) return send({error:"origin_not_allowed"},403);
+  if (origin) headers["Access-Control-Allow-Origin"] = origin;
+  if (request.method === "OPTIONS") {
+    const requested = request.headers.get("Access-Control-Request-Headers") ?? "";
+    const permitted = ["authorization", "apikey", "content-type", "x-client-info"];
+    const unsupported = requested && requested.toLowerCase().split(",").some(h => !permitted.includes(h.trim()));
+    if (unsupported || !origin || request.headers.get("Access-Control-Request-Method") !== "GET") {
+      return send({error:"invalid_preflight"},400);
+    }
+    return new Response(null,{status:204,headers:{
+      ...headers,
+      "Access-Control-Allow-Methods":"GET, OPTIONS",
+      "Access-Control-Allow-Headers":permitted.join(", "),
+    }});
+  }
+  if (request.method !== "GET") return send({error:"method_not_allowed"},405,{Allow:"GET, OPTIONS"});
   const q = new URL(request.url).searchParams;
   const region = q.get("region")?.toUpperCase() ?? "";
   if ([...q.keys()].some(k=>k!=="region") || q.getAll("region").length!==1 || !/^[A-Z]{2}$/.test(region)) {
@@ -30,7 +53,7 @@ Deno.serve(async (request: Request) => {
       return check.status===401||check.status===403 ? send({error:"sign_in_required"},401) : send({error:"auth_unavailable"},503);
     }
     const user = await check.json();
-    if (typeof user.id !== "string" || user.is_anonymous === true) return send({error:"sign_in_required"},401);
+    if (typeof user.id !== "string" || !user.id || user.is_anonymous !== false) return send({error:"sign_in_required"},401);
   } catch { return send({error:"auth_unavailable"},503); }
   const key = Deno.env.get("FIRMS_MAP_KEY")?.trim();
   if (!key) return send({error:"firms_not_configured"},503);

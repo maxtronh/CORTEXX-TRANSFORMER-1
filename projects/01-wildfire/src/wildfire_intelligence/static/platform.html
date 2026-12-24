@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gibs.earthdata.nasa.gov; connect-src 'self' blob: https://gibs.earthdata.nasa.gov; font-src 'self' data:">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a1217">
 <title>NASA 20X | Wildfire Intelligence</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.css">
+<link rel="stylesheet" href="/cesium-1.148.1/Widgets/widgets.css">
 <link rel="stylesheet" href="/platform.css">
 <script defer src="/platform.js"></script>
 <script defer src="/wildfire-live.js"></script>

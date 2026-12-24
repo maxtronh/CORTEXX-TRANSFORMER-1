@@ -18,7 +18,7 @@
   const controlsStatus = byId('scene-controls-status') || byId('scene-selection-status');
   if (!container || !countrySelect || !sceneDate || !controls) return;
 
-  const cesiumBase = 'https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/';
+  const cesiumBase = '/cesium-1.148.1/';
   const layers = [
     { id: null, statusId: 'imagery-status', label: 'True-color imagery' },
     { id: null, statusId: 'hotspot-status', label: 'Thermal anomalies' },
@@ -156,7 +156,8 @@
     if (sdkLoading) return sdkLoading;
     window.CESIUM_BASE_URL = cesiumBase;
     const script = document.createElement('script');
-    script.src = cesiumBase + 'Cesium.js';
+    script.integrity = 'sha384-rCwNHDfOCOpXXEy1dcQV//KYlPPzHPSgTaRlcwyr7BEGvgdWXDSwDkl/hg8f9oak';
+    script.src = cesiumBase + 'Cesium.csp.js';
     const loading = new Promise((resolve, reject) => {
       script.onload = () => window.Cesium ? resolve(window.Cesium) : reject(new Error('Cesium unavailable'));
       script.onerror = () => reject(new Error('Cesium download failed'));
@@ -389,7 +390,7 @@
       livePoints = [];
       drawLive();
     }
-    document.dispatchEvent(new CustomEvent('wildfire:scene', {detail:{countryCode:scene.country.code, date:scene.day}}));
+    document.dispatchEvent(new CustomEvent('wildfire:scene', {detail:{countryCode:scene.country.code, date:scene.day, bounds:scene.country.bounds}}));
     const controller = new AbortController();
     pending = controller;
     if (!viewer) container.replaceChildren();
