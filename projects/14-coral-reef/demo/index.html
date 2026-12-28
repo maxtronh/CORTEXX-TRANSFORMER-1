@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reef thermal context · NASA 20X</title>
+<style>
+:root{color-scheme:dark;background:#101b2a;color:#ebf4ff;font:16px/1.5 system-ui}body{max-width:59rem;margin:2rem auto;padding:0 1rem}form{display:flex;flex-wrap:wrap;gap:1rem}label{display:grid}select,input{font:inherit}svg{width:100%;background:#1e344b;border-radius:.5rem;margin-top:1rem}.flag{background:#473721;padding:.7rem 1rem;border-radius:.5rem}p{max-width:72ch}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.5rem;border-bottom:1px solid #586b82}
+</style></head><body>
+<h1>Reef thermal context</h1>
+<p class="flag"><strong>Fictional reef locations and temperatures.</strong> No bleaching detection or prediction, field observations, or official heat-stress alerts.</p>
+<form id="control"><label>Week ending (UTC)<select id="window"></select></label><label>Camera rotation<input type="range" min="-180" max="180" value="-28" id="az"></label><label>Site to inspect<select id="site"></select></label></form>
+<svg viewBox="0 0 780 380" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Fictional 3D reef cross-section</title><desc id="map-desc">Site markers are placed on mock bathymetry. Marker colors show seven-day exposure for complete windows. Daily observations appear in the table.</desc><g id="plot"></g></svg>
+<p>Warm color means larger cumulative excess · grey means incomplete · white outline marks the selected site. Vertical dimension is exaggerated mock depth, not risk.</p>
+<p id="summary" role="status"></p>
+<table><caption>Selected site's 7 daily values</caption><thead><tr><th scope="col">UTC date</th><th scope="col">SST (°C)</th><th scope="col">Above demo baseline (°C)</th><th scope="col">Quality</th></tr></thead><tbody id="rows"></tbody></table>
+<p>A complete window sums only positive daily differences above its fixed synthetic baseline. It is not NOAA Degree Heating Weeks or evidence of a biological outcome.</p>
+<script type="module" src="./view.mjs"></script></body></html>
