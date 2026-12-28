@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NASA 20X · Urban Heat 3D</title><script type="module" src="./heat-map.mjs"></script>
+<style>body{max-width:70rem;margin:auto;padding:1rem;background:#112432;color:#f3f8fe;font:1rem/1.5 system-ui}a{color:#b4dcff}.note{padding:.6rem;border-left:4px solid #ffd277;background:#23384b}fieldset{display:flex;flex-wrap:wrap;align-items:end;gap:1rem;border:1px solid #68849b}label{display:grid;gap:.2rem}input,select{min-height:44px;font:inherit}svg{width:100%;height:auto;background:#172f43;margin-top:1rem}.table{overflow:auto}th,td{text-align:left;padding:.4rem;border-bottom:1px solid #567185}:focus-visible{outline:3px solid #ffcf79}</style>
+</head><body><main><p>NASA 20X · Project 05 · <a href="/">Existing dashboard</a></p><h1>Urban Heat 3D view</h1>
+<p class="note"><strong>Synthetic fixture only.</strong> Surface temperatures and anomalies are not air temperatures, health risk, or evidence of actual hot locations. Height on the map encodes the selected metric, not real elevation.</p>
+<fieldset><legend>Local file and map controls</legend>
+<label>Load export JSON<input type="file" id="file" accept=".json,application/json"></label>
+<label>Metric<select id="metric"><option value="mean_lst_c">Mean land-surface temperature (°C)</option><option value="mean_uhi_delta_c">Mean surface anomaly (°C difference)</option></select></label>
+<label>Map bearing<input type="range" id="bearing" min="-180" max="180" value="20"></label></fieldset>
+<p id="status" role="status">Choose a synthetic export. No data is uploaded.</p>
+<svg viewBox="0 0 720 440" role="img" aria-labelledby="map-title map-desc"><title id="map-title">3D perspective view of the synthetic heat grid</title><desc id="map-desc">Columns encode the current metric. The table provides equivalent values.</desc><g id="columns"></g></svg>
+<p id="legend"></p>
+<div class="table"><table><caption>Selected metric by cell (up to 100 rows)</caption><thead><tr><th scope="col">Cell</th><th scope="col">Zone</th><th scope="col">Value</th><th scope="col">Valid scenes</th></tr></thead><tbody id="rows"></tbody></table></div>
+<noscript>JavaScript is required for the map and export viewer.</noscript></main></body></html>
