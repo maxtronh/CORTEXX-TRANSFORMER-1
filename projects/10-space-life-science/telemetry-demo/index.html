@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space instrumentation · NASA 20X</title><style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#111b2b;color:#edf4ff}body{max-width:64rem;margin:2rem auto;padding:0 1rem}form{display:flex;gap:1rem;flex-wrap:wrap}label{display:grid}select,input{font:inherit}svg{width:100%;background:#203249;border-radius:.5rem;margin-top:1rem}p{max-width:73ch}.notice{padding:.6rem 1rem;background:#493a24;border-radius:.5rem}.table{overflow:auto}table{width:100%;border-collapse:collapse}td,th{padding:.55rem;border-bottom:1px solid #516780;text-align:left}
+</style></head><body>
+<h1>Space instrument telemetry comparison</h1>
+<p class="notice"><strong>Fictional empty equipment rack.</strong> Non-biological temperature signals only. Not actual ISS data, mission operations, or scientific results.</p>
+<form id="controls"><label>First run<select id="a"></select></label><label>Second run<select id="b"></select></label>
+<label>Rack rotation<input id="angle" type="range" min="-180" max="180" value="30"></label></form>
+<svg viewBox="0 0 760 345" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Schematic 3D rack map</title>
+<desc id="map-desc">The two levels show the six fictional channels. Color shows change between paired temperature readings, not height or absolute temperature.</desc>
+<g id="rack"></g></svg>
+<p>Orange: warmer in second run · blue: cooler · teal: unchanged · gray: no valid pair. Spatial coordinates are rack-local, not a geographic map.</p>
+<p id="summary" role="status"></p><p id="window"></p>
+<div class="table"><table><caption>Channel provenance and comparison</caption><thead><tr><th scope="col">Channel</th><th scope="col">First reading</th><th scope="col">Second reading</th><th scope="col">Change °C</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Only channels with comparable readings in both runs contribute to the mean. Raw values stay in their original units; normalized comparisons use °C. Each reading summarizes the first 15 minutes of its run.</p>
+<script type="module" src="./view.mjs"></script></body></html>
