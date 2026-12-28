@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Urban Growth Intelligence · NASA 20X</title><style>
+:root{color-scheme:dark;background:#111d2a;color:#eef6ff;font:16px/1.5 system-ui}body{max-width:62rem;margin:2rem auto;padding:0 1rem}form{display:flex;flex-wrap:wrap;gap:1rem}label{display:grid}select,input{font:inherit}svg{width:100%;background:#21354b;border-radius:.5rem;margin-top:1rem}.flag{background:#473921;border-radius:.45rem;padding:.7rem 1rem}p{max-width:74ch}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1rem}dd{margin:0}dt{font-weight:bold}
+</style></head><body><h1>Urban land-cover change</h1>
+<p class="flag"><strong>Fictional city grid, 2018–2024.</strong> Not a real boundary, building footprint inventory, census estimate or forecast.</p>
+<form id="controls"><label>Planning zone<select id="region"></select></label>
+<label>Map layer<select id="layer"><option value="change">Land-cover transitions</option><option value="before">2018 land class</option><option value="after">2024 land class</option><option value="lightsAfter">2024 nighttime activity index</option></select></label>
+<label>Map rotation<input id="angle" type="range" min="-180" max="180" value="-25"></label><label>Inspect cell<select id="cell"></select></label></form>
+<svg viewBox="0 0 800 400" role="img" aria-labelledby="title desc"><title id="title">3D schematic map of fictional urban land classes</title><desc id="desc">Built tiles use graphical blocks, not actual building height. Nighttime activity is a separate layer and does not determine urban extent.</desc><g id="plot"></g></svg>
+<p id="legend"></p><p id="detail" role="status"></p>
+<dl id="metrics"></dl>
+<p>Area change uses cells classified in both years. Nighttime activity is shown separately and is never used to assign a built-up label.</p>
+<script type="module" src="./view.mjs"></script></body></html>
