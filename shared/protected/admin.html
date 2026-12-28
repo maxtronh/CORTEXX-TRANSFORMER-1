@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>CORTEX | Operations</title>
+<link rel="stylesheet" href="/admin-assets/admin.css">
+<script src="/admin-assets/admin.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="rail">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">C</span><div><strong>CORTEX</strong><small>NASA 20X OPERATIONS</small></div></div>
+  <nav aria-label="Operations navigation"><a href="#overview">Overview</a><a href="#checks">System checks</a><a href="#inventory">Module inventory</a><a href="#pipeline">Data pipeline</a><a href="/terrain">Western Ghats 3D DEM ↗</a><a href="/mission" class="back">Mission map ↗</a><a href="/workspace">Return to workspace ↗</a></nav>
+  <div class="rail-foot"><span class="read-only">READ ONLY</span><p>Owner operations · No mutations or live provider probes are triggered by this dashboard.</p></div>
+</aside>
+<main id="main">
+<header id="overview" class="top">
+  <div><div class="eyebrow">SYSTEM / OPERATIONS</div><h1>Backend control room</h1><p>Trace the data, understand the system, verify coverage.</p></div>
+  <div class="top-actions"><button id="refresh" type="button">Refresh snapshot</button><form method="post" action="/logout"><button type="submit">Sign out</button></form></div>
+</header>
+<div class="status-card" aria-live="polite">
+  <div><span id="request-state" class="badge neutral">Loading</span><strong id="request-detail">Requesting owner-only overview.</strong></div>
+  <div class="status-meta"><span>Environment: <b id="mode">Unknown</b></span><span>Snapshot: <b id="generated">Not received</b></span></div>
+</div>
+<section class="metric-grid" aria-label="Module coverage">
+  <article><span>Registered modules</span><strong id="total">—</strong><small>Catalog count</small></article>
+  <article><span>Archived sources</span><strong id="archive">—</strong><small>Not evidence of current conditions</small></article>
+  <article><span>Unknown coverage</span><strong id="unknown">—</strong><small>Requires source verification</small></article>
+  <article><span>Quality hold</span><strong id="quality_hold">—</strong><small>Requires quality review</small></article>
+</section>
+<section id="checks" class="panel">
+  <div class="section-top"><div><div class="eyebrow">01 / VERIFICATION</div><h2>System checks</h2></div><p>Snapshot signals, not a continuous uptime monitor.</p></div>
+  <div id="check-list" class="check-grid"><p>Waiting for the overview response.</p></div>
+  <div class="runtime" id="runtime"><span>Runtime details will appear only when reported.</span></div>
+</section>
+<section id="inventory" class="panel">
+  <div class="section-top"><div><div class="eyebrow">02 / COVERAGE</div><h2>Module inventory</h2></div><p id="result-count" aria-live="polite">No records loaded yet.</p></div>
+  <div class="filters"><label>Search modules<input id="search" type="search" placeholder="Name, source, project ID"></label><label>Archive status<select id="filter"><option value="">All states</option><option value="archive">Archived</option><option value="quality">Quality hold</option><option value="unknown">Unknown / unverified</option><option value="other">Other reported states</option></select></label></div>
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Scrollable module data"><table><thead><tr><th scope="col">Module</th><th scope="col">Archive</th><th scope="col">Provider</th><th scope="col">Records</th><th scope="col">Observed</th><th scope="col">Source / details</th></tr></thead><tbody id="module-list"></tbody></table></div>
+  <div id="detail" class="detail" aria-live="polite"><h3>Source lineage</h3><p>Select a module to inspect the timestamps, evidence and provider state.</p></div>
+</section>
+<section id="pipeline" class="panel">
+  <div class="section-top"><div><div class="eyebrow">03 / EXPLAINABILITY</div><h2>How backend data reaches the UI</h2></div></div>
+  <ol class="pipeline"><li><strong>Authorize</strong><p>Owner-only routes validate the session on the server. Client-side visibility does not grant access.</p></li><li><strong>Read sources</strong><p>Modules use specific source records and providers. Unknown or unavailable data is shown explicitly.</p></li><li><strong>Validate evidence</strong><p>Check provenance, observation dates and quality limitations. Archived records are never assumed to be live.</p></li><li><strong>Serve and explain</strong><p>Return a scoped snapshot to the UI. Map and analytic coverage depend on the verified data available to each module.</p></li></ol>
+  <p class="footnote">Local checks do not verify hosted authentication, live provider performance, model accuracy or production readiness. This overview has no write actions.</p>
+</section>
+<footer> CORTEX · Owner operations dashboard · Evidence before claims </footer>
+</main>
+</div>
+</body>
+</html>

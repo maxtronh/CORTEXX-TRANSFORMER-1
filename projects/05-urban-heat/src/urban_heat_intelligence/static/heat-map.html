@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>NASA 20X · Urban Heat 3D</title><script type="module" src="./heat-map.mjs"></script>
+<style>body{max-width:70rem;margin:auto;padding:1rem;background:#112432;color:#f3f8fe;font:1rem/1.5 system-ui}a{color:#b4dcff}.note{padding:.6rem;border-left:4px solid #ffd277;background:#23384b}fieldset{display:flex;flex-wrap:wrap;align-items:end;gap:1rem;border:1px solid #68849b}label{display:grid;gap:.2rem}button,input,select{min-height:44px;font:inherit}svg{width:100%;height:auto;background:#172f43;margin-top:1rem}.table{overflow:auto}th,td{text-align:left;padding:.4rem;border-bottom:1px solid #567185}:focus-visible{outline:3px solid #ffcf79}button,select{border-radius:5px;background:#d0efff;color:#0f2634;padding:.4rem}fieldset,label{min-width:0}select,input{max-width:100%}svg{max-height:44vh}table{width:100%;border-collapse:collapse}#summary{color:#b0ead8}#status{font-weight:bold}[hidden]{display:none!important}</style>
+</head><body><main><p>NASA 20X · Project 05 · <span id="connection"></span></p><h1>Urban Heat 3D view</h1>
+<p class="note"><strong>Synthetic fixture only.</strong> Surface temperatures and anomalies are not air temperatures, health risk, or evidence of actual hot locations. Height on the map encodes the selected metric, not real elevation.</p>
+<fieldset><legend>Synthetic Nagpur · map controls</legend>
+<label id="file-label" hidden>Load local export JSON<input type="file" id="file" accept=".json,application/json"></label>
+<label id="date-label">Acquisition<select id="date"></select></label>
+<button type="button" id="load">Load map</button>
+<label>Metric<select id="metric"><option value="mean_lst_c">Mean land-surface temperature (°C)</option><option value="mean_uhi_delta_c">Mean surface anomaly (°C difference)</option></select></label>
+<label>Map pitch<input type="range" id="pitch" min="15" max="60" value="35"></label><label>Map bearing<input type="range" id="bearing" min="-180" max="180" value="20"></label></fieldset>
+<p id="status" role="status">Checking access…</p><p id="summary"></p>
+<svg viewBox="0 0 720 440" role="img" aria-labelledby="map-title map-desc"><title id="map-title">3D perspective view of the synthetic heat grid</title><desc id="map-desc">Columns encode the current metric. The table provides equivalent values.</desc><g id="columns"></g></svg>
+<p id="legend"></p>
+<div class="table" tabindex="0" role="region" aria-label="Synthetic cell results"><table><caption>Selected metric by cell · fixture flag uses the selected period</caption><thead><tr><th scope="col">Cell</th><th scope="col">Zone</th><th scope="col">Value</th><th scope="col">Valid scenes</th><th scope="col">Hotspot flag</th></tr></thead><tbody id="rows"></tbody></table></div>
+<noscript>JavaScript is required for the map and export viewer.</noscript></main></body></html>

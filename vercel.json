@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "main.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{tests/**,**/tests/**,*_test.py,shared/protected/*_test.py,shared/protected/pglite_state_bridge.mjs,shared/protected/security-state.sql,shared/protected/verify.py,shared/protected/verify_offline.py,shared/protected/capture.py,shared/protected/serve.py,shared/protected/terrain-offline.html,shared/protected/INTEGRATION_PLAN.md,shared/protected/INTEGRATION_REVIEW.md,shared/protected/README.md,shared/protected/commercial-schema-proposal.sql,shared/protected/commercial-schema-test.cjs,shared/protected/coral_context.py,shared/protected/metadata-test.cjs,shared/shell04/check.py,shared/shell04/fixture.mjs,shared/shell04/gateway.py,shared/shell04/heat.json,shared/shell04/serve.py,shared/mission-review/package/**,shared/mission-review/*.tgz,shared/mission-review/serve.py,shared/mission-review/browser_check.py,shared/mission-review/README.md,FINAL_SHOWDOWN_REPORT.md,*.patch,*.pdf}"
+    }
+  }
+}

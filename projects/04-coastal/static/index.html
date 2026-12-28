@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>NASA 20X · Coastal Intelligence</title><script type="module" src="/map.mjs"></script>
+<style>
+body{max-width:66rem;margin:auto;padding:1.25rem;font:1rem/1.5 system-ui;background:#0b1c26;color:#f3f8fa}
+h1{font-size:clamp(1.8rem,4vw,2.7rem);margin:.2rem 0}.tag{letter-spacing:.15em;color:#9bdfef;font-size:.8rem}
+.notice{border-left:4px solid #f4ce7d;background:#233742;padding:.65rem}
+fieldset{display:flex;align-items:end;flex-wrap:wrap;gap:1rem;border:1px solid #456270;margin:1rem 0;min-width:0}
+label{display:grid;gap:.3rem}input,select,button{font:inherit;min-height:42px;accent-color:#7bdfff}
+select,button{border:1px solid #567381;border-radius:.35rem;background:#153444;color:white;padding:.35rem}
+button{background:#ade6f6;color:#0b1c26;padding-inline:1rem}
+svg{width:100%;height:auto;max-height:34vh;background:#132c39;border-radius:.5rem}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:.45rem;text-align:left;border-bottom:1px solid #405b68}
+caption{text-align:left;color:#adddee;font-weight:600;padding:.6rem 0}
+:focus-visible{outline:3px solid #ffde91}#status{color:#a7efd7}#legend{margin:.2rem 0}
+</style></head><body><main><div class="tag">NASA 20X / 04 · SYNTHETIC ONLY</div>
+<h1>Coastal Intelligence</h1>
+<p class="notice">Invented metre grid · cross-shore scale exaggerated 3×. No real coastline, georeferencing, tide correction, erosion rate or forecast.</p>
+<fieldset><legend>Compare two scenes in either order</legend>
+<div><label for="mode">Data mode</label><select id="mode"><option value="synthetic">Synthetic</option><option value="historical">Historical · unavailable</option></select></div>
+<div><label for="from">Baseline</label><select id="from"></select></div><div><label for="to">Comparison</label><select id="to"></select></div>
+<label>Map pitch<input type="range" id="pitch" min="0" max="60" value="35"></label>
+<label>Map bearing<input type="range" id="bearing" min="-180" max="180" value="0"></label>
+<button type="button" id="retry">Reload</button></fieldset>
+<svg viewBox="0 0 680 350" role="img" aria-labelledby="title desc">
+<title id="title">Perspective view of synthetic shoreline crossings</title><desc id="desc">No comparison loaded.</desc>
+<g id="transects"></g><path id="baseline" fill="none" stroke="#ffce70" stroke-width="3"></path>
+<path id="selected" fill="none" stroke="#7bdfff" stroke-width="3"></path><g id="marks"></g></svg>
+<p id="legend">Gold circles · baseline &nbsp; / &nbsp; Blue diamonds · comparison &nbsp; / &nbsp; Positive = seaward in this fixture</p>
+<p id="status" role="status"></p>
+<div class="scroll" role="region" tabindex="0" aria-label="Raw scene metadata"><table>
+<caption>Hand-authored scenes · raw fixture values</caption>
+<thead><tr><th scope="col">Role</th><th scope="col">Scene</th><th scope="col">Date</th><th scope="col">Tide (m)</th><th scope="col">Datum</th><th scope="col">Position σ (m)</th></tr></thead>
+<tbody id="raw"></tbody></table></div>
+<div class="scroll" role="region" tabindex="0" aria-label="Transect results"><table>
+<caption>Cross-shore measurements · synthetic metres</caption>
+<thead><tr><th scope="col">Transect</th><th scope="col">Along</th><th scope="col">Baseline</th><th scope="col">Comparison</th><th scope="col">Signed shift</th><th scope="col">Combined σ</th><th scope="col">Reason if withheld</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p>Independent synthetic errors assumed. A 0.15 m tide cutoff is used only for this example. Two dates cannot establish a trend.</p>
+<noscript>JavaScript is required to compare the fictional scenes.</noscript></main></body></html>

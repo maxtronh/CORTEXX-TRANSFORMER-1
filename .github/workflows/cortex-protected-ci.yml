@@ -1,0 +1,106 @@
+name: CORTEX Protected Host CI
+
+on:
+  pull_request:
+    paths:
+      - 'main.py'
+      - 'requirements.txt'
+      - 'vercel.json'
+      - '.vercelignore'
+      - 'PROJECT_DIAGRAMS_INDEX.md'
+      - 'CORTEXX_TRANSFORMERS_Diagrams_and_Workflows/PROJECT_DIAGRAMS_INDEX.md'
+      - 'projects/**'
+      - 'supabase/functions/**'
+      - 'shared/protected/**'
+      - 'shared/shell04/**'
+      - 'shared/mission-review/**'
+      - '.github/workflows/cortex-protected-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'main.py'
+      - 'requirements.txt'
+      - 'vercel.json'
+      - '.vercelignore'
+      - 'PROJECT_DIAGRAMS_INDEX.md'
+      - 'CORTEXX_TRANSFORMERS_Diagrams_and_Workflows/PROJECT_DIAGRAMS_INDEX.md'
+      - 'projects/**'
+      - 'supabase/functions/**'
+      - 'shared/protected/**'
+      - 'shared/shell04/**'
+      - 'shared/mission-review/**'
+      - '.github/workflows/cortex-protected-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  verify-protected-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Python runtime and CI test dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install pytest numpy scikit-learn scipy playwright
+      - name: Verify deterministic 20-module bundle manifest, ignore rules, and JS syntax
+        run: |
+          PYTHONPATH=shared/protected python -B -u shared/protected/bundle_manifest.py --verify
+          node --check shared/protected/admin.js shared/protected/guard.js shared/protected/ui.js shared/protected/viewer3d.js shared/protected/commercial-schema-test.cjs shared/protected/metadata-test.cjs shared/protected/pglite_state_bridge.mjs shared/mission-review/app.js
+      - name: Install pinned isolated PGlite test dependency
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.3.14
+      - name: Validate SQL, RLS, and durable cross-worker PostgreSQL security state
+        run: |
+          node shared/protected/metadata-test.cjs
+          node shared/protected/commercial-schema-test.cjs
+          PYTHONPATH=shared/protected:. python -B -u shared/protected/durable_state_test.py
+      - name: Operations summary, coral context, and product route tests
+        run: PYTHONPATH=shared/protected:. python -B -m unittest operations_status_test product_routes_test coral_context_test -v
+      - name: Run protected source unit tests
+        run: PYTHONPATH=shared/protected:. python -B -u shared/protected/sources_test.py
+      - name: Run stateless auth, PGlite RPC parity, and hosted fail-closed guards
+        env:
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_test_only_000000000000
+          CORTEX_SESSION_SECRET: ci-test-session-secret-at-least-32-chars-long-0001
+        run: PYTHONPATH=shared/protected:. python -B -u shared/protected/auth_test.py
+      - name: Verify root ASGI entrypoint import & fail-closed hosted mode
+        env:
+          VERCEL: '1'
+          VERCEL_URL: cortex-ci-preview.vercel.app
+        run: |
+          python -B -c "from fastapi.testclient import TestClient; import main as root_app; c = TestClient(root_app.app, base_url='https://cortex-ci-preview.vercel.app'); r = c.get('/api/healthz'); d = r.json(); assert r.status_code == 200 and d['ok'] is True and d['bundle_verified'] is True and d['modules_total'] == 20 and d['auth_ready'] is False and d['durable_state_ready'] is False and d['production_ready'] is False; assert c.get('/api/status').status_code == 503; assert c.get('/workspace').status_code == 503"
+      - name: Install Playwright Chromium for Shell04 & E2E browser suites
+        run: python -m playwright install chromium
+      - name: Verify Shell04 gateway & all 20 synthetic module previews
+        run: PYTHONPATH=shared/shell04:projects/01-wildfire/src:shared/shell04/serve python -B -u shared/shell04/check.py
+      - name: Run Node test suite across all 25 module & edge contract files
+        env:
+          HEAT_BUNDLE: ${{ github.workspace }}/shared/shell04/heat.json
+        run: |
+          mapfile -t NODE_TESTS < <(find projects supabase -type f \( -name '*test*.mjs' -o -name 'test_wildfire_*.cjs' \) ! -path '*/node_modules/*' | sort)
+          echo "Running ${#NODE_TESTS[@]} Node test files"
+          node --test "${NODE_TESTS[@]}"
+      - name: Run module pytest suites (01-wildfire & 05-urban-heat)
+        run: |
+          PYTHONPATH=projects/01-wildfire/src python -B -m pytest projects/01-wildfire/tests -rs
+          PYTHONPATH=projects/05-urban-heat/src python -B -m pytest projects/05-urban-heat/tests -rs
+      - name: Run Playwright browser E2E gates (20 routes, DEM, /mission, /admin, /terrain, durable state)
+        run: |
+          PYTHONPATH=shared/protected:. python -B -u shared/protected/verify_offline.py
+          PYTHONPATH=shared/protected:. python -B -u shared/protected/product_browser_test.py
+          PYTHONPATH=shared/protected:. python -B -u shared/protected/showdown_browser_test.py
+      - name: Publish redacted CI QA summary (no secrets)
+        if: always()
+        run: |
+          {
+            echo "## CORTEX NASA 20X — Redacted CI Verification Summary"
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Manifest & UI checksum verification: \`bundle_manifest.py --verify\`"
+            echo "- SQL/RLS + PGlite multi-worker durability + outage fail-closed: \`durable_state_test.py\`, \`commercial-schema-test.cjs\`, \`metadata-test.cjs\`"
+            echo "- API/Auth/Modules/Browser: \`sources_test.py\`, \`auth_test.py\`, \`shell04/check.py\`, Node 154 tests, Playwright E2E"
+            echo "- Note: Hosted Vercel secrets, live Supabase OAuth/RLS, and live upstream NASA/NOAA calls remain unverified in isolated CI."
+          } >> "$GITHUB_STEP_SUMMARY"

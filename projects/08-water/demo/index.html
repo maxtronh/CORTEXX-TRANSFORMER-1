@@ -11,7 +11,7 @@
 <label>Map layer<select id="layer"><option value="change">Change where both scenes are valid</option><option value="earlier">Earlier classification</option><option value="later">Later classification</option></select></label>
 <label>Camera rotation<input id="turn" type="range" min="-180" max="180" value="-28"></label>
 <label>Camera elevation<input id="pitch" type="range" min="14" max="70" value="42"></label>
-</form>
+<button type="button" id="reload">Reload</button></form>
 <p id="notice" role="status"></p>
 <svg viewBox="0 0 800 400" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Perspective view of an equal-area reservoir grid</title><desc id="map-desc">Each square represents one cell. The 2D tables summarize the classifications and changes; no heights encode water depth.</desc><g id="grid"></g></svg>
 <p id="legend"></p>

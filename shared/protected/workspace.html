@@ -1,0 +1,210 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CORTEX · Sources</title>
+<link rel="stylesheet" href="/platform/projects/shell.css">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  #source-page{display:grid;gap:1.1rem}
+  .page-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.8rem}
+  .page-top h1{margin:0}
+  .back-link{display:inline-block;margin-top:.25rem;font-weight:600}
+  section{padding:1.1rem;margin:0;border:1px solid #36516a;border-radius:.65rem;background:#102233;min-width:0}
+  .card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.6rem}
+  .card-head h2{margin:0;font-size:1.2rem}
+  .card-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+  .badge{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+  .badge-observed{background:#12453b;color:#8ff2d5;border:1px solid #2b8a75}
+  .badge-local{background:#163852;color:#9ed7ff;border:1px solid #3576a8}
+  .badge-live{background:#3e3214;color:#ffd87a;border:1px solid #8a6d29}
+  .badge-fallback{background:#3a2819;color:#ffc48a;border:1px solid #915b2d}
+  .badge-unknown{background:#2a3644;color:#bfd3e6;border:1px solid #566e85}
+  .live-btn{font-size:.84rem;padding:.35rem .7rem;background:#143a4f}
+  .caveat{border-left:4px solid #ffd57c;background:#1c2d3e;padding:.6rem .85rem;margin:.6rem 0;border-radius:0 .4rem .4rem 0;color:#f5eee0}
+  .meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.6rem 1rem;margin:.75rem 0;padding:.75rem;background:#0d1a28;border-radius:.45rem;border:1px solid #263f56}
+  .meta-grid dt{font-size:.78rem;color:#9fc0d8;text-transform:uppercase;letter-spacing:.04em}
+  .meta-grid dd{margin:.15rem 0 0;font-weight:600;overflow-wrap:anywhere}
+  .geo3d-box{margin:.75rem 0;padding:.75rem;background:#0c1824;border:1px solid #2b4964;border-radius:.5rem}
+  .geo3d-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.5rem}
+  .geo3d-title{font-weight:600;color:#d6ecff;font-size:.92rem}
+  .geo3d-controls{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.5rem}
+  .geo3d-controls button,.geo3d-controls select{padding:.3rem .65rem;font-size:.86rem;min-height:2.1rem;background:#143248;color:#ecf6ff;border:1px solid #3c6582;border-radius:.35rem}
+  .geo3d-controls button[aria-pressed="true"]{background:#65ddc4;color:#081a29;font-weight:700}
+  .geo3d-canvas{display:block;width:100%;height:260px;border-radius:.4rem;background:#0b1622;cursor:grab;touch-action:none}
+  .geo3d-status{font-size:.88rem;color:#a5e5d8;margin:.45rem 0 0;font-variant-numeric:tabular-nums}
+  .context-box{margin:.65rem 0;padding:.7rem .85rem;background:#0d1c2b;border:1px dashed #406380;border-radius:.45rem;font-size:.92rem}
+  .chart-svg{display:block;width:100%;max-height:220px;height:auto;background:#0b1824;border:1px solid #263f56;border-radius:.45rem;margin:.75rem 0}
+  .table-wrap{overflow-x:auto;margin:.65rem 0}
+  img,svg{max-width:100%}
+  a{color:#78dfdf}
+  button{font:inherit;padding:.55rem 1rem;background:#164559;color:#ecf6ff;border:1px solid #41758f;border-radius:.4rem;cursor:pointer}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  td,th{padding:.45rem .7rem;border-bottom:1px solid #36516a;text-align:left;vertical-align:top}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  p{line-height:1.55;margin:.45rem 0}
+  .preview-note{font-size:.9rem;color:#b8cee0;margin-top:.7rem;padding-top:.55rem;border-top:1px solid #263f56}
+  @media(max-width:600px){section{padding:.85rem}.meta-grid{grid-template-columns:1fr}.geo3d-canvas{height:210px}}
+</style>
+<script defer src="/guard.js"></script><script defer src="/viewer3d.js"></script><script defer src="/ui.js"></script></head><body>NAVIGATION<main id="source-page">
+<div class="page-top"><div><h1>Sources &amp; database</h1><p><a href="/mission">3D mission map</a> · <a href="/admin">Admin operations</a></p></div><form method="post" action="/logout"><button>Sign out</button></form></div>
+<section id="db-section"><div class="card-head"><h2>Supabase · read only</h2><span class="badge badge-observed">RLS owner-only</span></div><p>qznjugectoyvvyuumvpi · Host-enforced RLS read-only metadata check (no client writes).</p><p id="status" role="status">Checking session and metadata access…</p><button id="refresh">Check again</button></section>
+
+<section id="wildfire">
+  <div class="card-head"><h2>01 · India wildfire observations</h2><div class="card-actions"><span class="badge badge-live">Opt-in live · FIRMS + 3D DEM</span></div></div>
+  <p class="caveat">NASA FIRMS · VIIRS NOAA-20 · one day rolling (~3h pass latency) · India bounding box. Hotspots do not confirm fire perimeters. True 3D elevation is validated ONLY for the 6.016 km Western Ghats tile below (not India-wide).</p>
+  <button id="firms">Request detections once</button>
+  <p role="status" id="fire">No request sent.</p>
+  <dl id="wildfire-meta" class="meta-grid" hidden></dl>
+  <svg hidden id="points" class="chart-svg" viewBox="0 0 600 320" role="img" aria-label="Longitude and latitude grid for India" style="background:#173b51"></svg>
+  <div id="detections" class="table-wrap"></div>
+  <div id="wildfire-locator"></div>
+  <p id="terrain-status" role="status">Loading validated Western Ghats 3D elevation…</p>
+  <div id="terrain-viewer"></div>
+  <p class="preview-note"><a href="/terrain" target="_blank" rel="noopener">Western Ghats · open separate 3D elevation pilot</a> · Verified Copernicus WorldDEM-90 (18.2450° N, 73.6825° E · no detections overlaid).</p>
+</section>
+
+<section id="agriculture">
+  <div class="card-head"><h2>02 · Nagpur regional context</h2><div class="card-actions"><span id="agriculture-badge" class="badge badge-live">Live POWER + GIBS</span></div></div>
+  <p class="caveat">NASA POWER MERRA-2 · 21.1458° N, 79.0882° E (~2–3 day reanalysis lag) &amp; NASA GIBS VIIRS NOAA-20 true color (~3–6h pass lag). Regional weather context only — no field-scale crop, soil-moisture, or yield inference.</p>
+  <p id="power" role="status">Loading live NASA POWER window…</p>
+  <dl id="agriculture-meta" class="meta-grid" hidden></dl>
+  <div id="days" class="table-wrap"></div>
+  <p id="agri-archive" class="preview-note"></p>
+  <h3>NASA GIBS · NOAA-20 VIIRS true color</h3>
+  <p id="gibs-window">Loading latest available orbital granule · 78.2–80° E, 20.5–22° N</p>
+  <img width="512" hidden id="image" alt="Nagpur region VIIRS satellite imagery">
+  <p id="gibs" role="status"></p>
+  <div id="agriculture-locator"></div>
+</section>
+
+<section id="flood" data-archive="03-flood">
+  <div class="card-head"><h2>03 · Flood context (Nagpur coarse rainfall)</h2><div class="card-actions"><span id="flood-badge" class="badge badge-observed">DB-observed · context only</span><button type="button" class="live-btn" data-live-slug="03-flood">Fetch live</button></div></div>
+  <p class="caveat" id="flood-caveat">Coarse rainfall context only — NOT observed flood extent, inundation depth, or flood forecast.</p>
+  <p id="flood-status" role="status">Loading verified archive…</p>
+  <dl id="flood-meta" class="meta-grid" hidden></dl>
+  <div id="flood-geo"></div>
+  <svg id="flood-chart" class="chart-svg" viewBox="0 0 560 170" role="img" aria-label="Daily precipitation mm/day chart" hidden></svg>
+  <div id="flood-rows" class="table-wrap"></div>
+  <p class="preview-note">No observed flood extent here · <a class="preview-link" data-preview-slug="03-flood" href="/platform/preview/03-flood">Open synthetic 3D perspective preview</a> (fictional polygons only).</p>
+</section>
+
+<section id="coastal" data-archive="04-coastal">
+  <div class="card-head"><h2>04 · Coastal context (NOAA US tide station)</h2><div class="card-actions"><span id="coastal-badge" class="badge badge-fallback">QUALITY HOLD · advisory</span><button type="button" class="live-btn" data-live-slug="04-coastal">Fetch live</button></div></div>
+  <p class="caveat" id="coastal-caveat">NOAA US tide-station water level only — NOT Indian coastline, NOT shoreline position or erosion rate.</p>
+  <p id="coastal-status" role="status">Quality advisory check pending…</p>
+  <dl id="coastal-meta" class="meta-grid" hidden></dl>
+  <div id="coastal-geo"></div>
+  <svg id="coastal-chart" class="chart-svg" viewBox="0 0 560 170" role="img" aria-label="NOAA water level m MLLW chart" hidden></svg>
+  <div id="coastal-rows" class="table-wrap"></div>
+  <p class="preview-note">No observed shoreline change here · <a class="preview-link" data-preview-slug="04-coastal" href="/platform/preview/04-coastal">Open synthetic 3D perspective preview</a> (fictional transects only).</p>
+</section>
+
+<section id="urban-heat" data-archive="05-urban-heat">
+  <div class="card-head"><h2>05 · Urban heat context (Nagpur gridded skin temperature)</h2><div class="card-actions"><span id="urban-heat-badge" class="badge badge-observed">DB-observed · context only</span><button type="button" class="live-btn" data-live-slug="05-urban-heat">Fetch live</button></div></div>
+  <p class="caveat" id="urban-heat-caveat">Coarse gridded Earth skin temperature (TS) only — NOT measured urban heat island (ΔT_UHI), 2 m ambient air temperature, or heat-health exposure.</p>
+  <p id="urban-heat-status" role="status">Loading verified archive…</p>
+  <dl id="urban-heat-meta" class="meta-grid" hidden></dl>
+  <div id="urban-heat-geo"></div>
+  <svg id="urban-heat-chart" class="chart-svg" viewBox="0 0 560 170" role="img" aria-label="Daily gridded skin temperature C chart" hidden></svg>
+  <div id="urban-heat-rows" class="table-wrap"></div>
+  <p class="preview-note">No measured UHI grid here · <a class="preview-link" data-preview-slug="05-urban-heat" href="/platform/preview/05-urban-heat">Open synthetic 3D perspective preview</a> (fictional thermal columns only).</p>
+</section>
+
+<section id="air-quality" data-archive="06-air-quality">
+  <div class="card-head"><h2>06 · Air quality context (Nagpur column AOD)</h2><div class="card-actions"><span id="air-quality-badge" class="badge badge-observed">DB-observed · context only</span><button type="button" class="live-btn" data-live-slug="06-air-quality">Fetch live</button></div></div>
+  <p class="caveat" id="air-quality-caveat">Dimensionless column aerosol optical depth (AOD 550 nm) only — NOT surface PM2.5/PM10 concentration, AQI, or health guidance.</p>
+  <p id="air-quality-status" role="status">Loading verified archive…</p>
+  <dl id="air-quality-meta" class="meta-grid" hidden></dl>
+  <div id="air-quality-geo"></div>
+  <svg id="air-quality-chart" class="chart-svg" viewBox="0 0 560 170" role="img" aria-label="Daily dimensionless AOD at 550 nm chart" hidden></svg>
+  <div id="air-quality-rows" class="table-wrap"></div>
+  <div id="air-quality-ctx" class="context-box" hidden></div>
+  <p class="preview-note">No surface PM monitoring here · <a class="preview-link" data-preview-slug="06-air-quality" href="/platform/preview/06-air-quality">Open synthetic 3D perspective preview</a> (fictional columns only).</p>
+</section>
+
+<section id="water" data-archive="08-water">
+  <div class="card-head"><h2>08 · Water extent (OPERA DSWx-HLS + wetness context)</h2><div class="card-actions"><span id="water-badge" class="badge badge-local">Local verified · DB unknown</span><button type="button" class="live-btn" data-live-slug="08-water">Fetch live</button></div></div>
+  <p class="caveat" id="water-caveat">Official JPL/PO.DAAC OPERA_L3_DSWX-HLS_V1 1024×1024 browse classification counts — browse overview only, NOT full 30 m GeoTIFF reservoir volume/depth. Soil wetness is meteorological context only.</p>
+  <p id="water-status" role="status">Loading verified archive…</p>
+  <dl id="water-meta" class="meta-grid" hidden></dl>
+  <div id="water-geo"></div>
+  <svg id="water-chart" class="chart-svg" viewBox="0 0 560 170" role="img" aria-label="OPERA DSWx-HLS surface water browse fraction chart" hidden></svg>
+  <div id="water-rows" class="table-wrap"></div>
+  <div id="water-ctx" class="context-box" hidden></div>
+  <p class="preview-note">DB metadata remains unknown (pending DB approval) · <a class="preview-link" data-preview-slug="08-water" href="/platform/preview/08-water">Open synthetic 3D preview</a> (fictional grid only).</p>
+</section>
+
+<section id="landslide" data-archive="09-landslide">
+  <div class="card-head"><h2>09 · Landslide context (Western Ghats coarse rainfall)</h2><div class="card-actions"><span id="landslide-badge" class="badge badge-observed">DB-observed · context only</span><button type="button" class="live-btn" data-live-slug="09-landslide">Fetch live</button></div></div>
+  <p class="caveat" id="landslide-caveat">Coarse gridded rainfall context (MERRA-2 PRECTOTCORR) only — NOT landslide susceptibility, slope stability, pore pressure, or hazard warning.</p>
+  <p id="landslide-status" role="status">Loading verified archive…</p>
+  <dl id="landslide-meta" class="meta-grid" hidden></dl>
+  <div id="landslide-geo"></div>
+  <svg id="landslide-chart" class="chart-svg" viewBox="0 0 560 170" role="img" aria-label="Western Ghats daily rainfall context chart" hidden></svg>
+  <div id="landslide-rows" class="table-wrap"></div>
+  <p class="preview-note">No hazard modeling here · <a class="preview-link" data-preview-slug="09-landslide" href="/platform/preview/09-landslide">Open synthetic 3D preview</a> (fictional mesh only).</p>
+</section>
+
+<section id="glacier" data-archive="13-glacier">
+  <div class="card-head"><h2>13 · Snow &amp; glacier context (Gangotri SNODP + MOD10A1)</h2><div class="card-actions"><span id="glacier-badge" class="badge badge-local">Local verified · DB unknown</span><button type="button" class="live-btn" data-live-slug="13-glacier">Fetch live</button></div></div>
+  <p class="caveat" id="glacier-caveat">Coarse MERRA-2 snow depth (cm) and dated NSIDC MOD10A1 v061 granule records — NOT glacier ice thickness, velocity, mass balance, or outburst forecast.</p>
+  <p id="glacier-status" role="status">Loading verified archive…</p>
+  <dl id="glacier-meta" class="meta-grid" hidden></dl>
+  <div id="glacier-geo"></div>
+  <svg id="glacier-chart" class="chart-svg" viewBox="0 0 560 170" role="img" aria-label="Gangotri daily snow depth cm chart" hidden></svg>
+  <div id="glacier-rows" class="table-wrap"></div>
+  <div id="glacier-ctx" class="context-box" hidden></div>
+  <p class="preview-note">DB metadata remains unknown (pending DB approval) · <a class="preview-link" data-preview-slug="13-glacier" href="/platform/preview/13-glacier">Open synthetic 3D preview</a> (fictional tracks only).</p>
+</section>
+
+<section id="dust" data-archive="15-dust">
+  <div class="card-head"><h2>15 · Dust context (Jaisalmer column AOD)</h2><div class="card-actions"><span id="dust-badge" class="badge badge-observed">DB-observed · context only</span><button type="button" class="live-btn" data-live-slug="15-dust">Fetch live</button></div></div>
+  <p class="caveat" id="dust-caveat">Dimensionless column aerosol optical depth at 550 nm (SYN1DEG AOD_55) only — NOT dust speciation, surface PM concentration, trajectory, or health exposure.</p>
+  <p id="dust-status" role="status">Loading verified archive…</p>
+  <dl id="dust-meta" class="meta-grid" hidden></dl>
+  <div id="dust-geo"></div>
+  <svg id="dust-chart" class="chart-svg" viewBox="0 0 560 170" role="img" aria-label="Daily Jaisalmer AOD 550 nm chart" hidden></svg>
+  <div id="dust-rows" class="table-wrap"></div>
+  <div id="dust-ctx" class="context-box" hidden></div>
+  <p class="preview-note">No surface PM monitoring here · <a class="preview-link" data-preview-slug="15-dust" href="/platform/preview/15-dust">Open synthetic 3D preview</a> (fictional swath only).</p>
+</section>
+
+<section id="ocean" data-archive="16-ocean">
+  <div class="card-head"><h2>16 · Ocean sea-level departure (NOAA MSL + temp context)</h2><div class="card-actions"><span id="ocean-badge" class="badge badge-local">Local verified · DB unknown</span><button type="button" class="live-btn" data-live-slug="16-ocean">Fetch live</button></div></div>
+  <p class="caveat" id="ocean-caveat">NOAA CO-OPS station 9414290 monthly mean water level relative to 1983–2001 MSL datum (m, inferred=0 QA) — coastal US gauge only, NOT global satellite SLA or trend forecast. Station temp is context only.</p>
+  <p id="ocean-status" role="status">Loading verified archive…</p>
+  <dl id="ocean-meta" class="meta-grid" hidden></dl>
+  <div id="ocean-geo"></div>
+  <svg id="ocean-chart" class="chart-svg" viewBox="0 0 560 170" role="img" aria-label="NOAA 9414290 monthly MSL departure chart" hidden></svg>
+  <div id="ocean-rows" class="table-wrap"></div>
+  <div id="ocean-ctx" class="context-box" hidden></div>
+  <p class="preview-note">DB metadata remains unknown (pending DB approval) · <a class="preview-link" data-preview-slug="16-ocean" href="/platform/preview/16-ocean">Open synthetic 3D preview</a> (fictional ocean anomaly only).</p>
+</section>
+
+<section id="solar" data-archive="17-solar">
+  <div class="card-head"><h2>17 · Solar context (Bhadla daily GHI irradiance)</h2><div class="card-actions"><span id="solar-badge" class="badge badge-observed">DB-observed · archive</span><button type="button" class="live-btn" data-live-slug="17-solar">Fetch live</button></div></div>
+  <p class="caveat" id="solar-caveat">Coarse gridded daily global horizontal irradiance (SYN1DEG ALLSKY_SFC_SW_DWN) only — NOT site pyranometer readings, PV array output, or bankable solar energy yield.</p>
+  <p id="solar-status" role="status">Loading verified archive…</p>
+  <dl id="solar-meta" class="meta-grid" hidden></dl>
+  <div id="solar-geo"></div>
+  <svg id="solar-chart" class="chart-svg" viewBox="0 0 560 170" role="img" aria-label="Daily Bhadla GHI kWh/m2/day chart" hidden></svg>
+  <div id="solar-rows" class="table-wrap"></div>
+  <p class="preview-note">No site yield claim here · <a class="preview-link" data-preview-slug="17-solar" href="/platform/preview/17-solar">Open synthetic 3D preview</a> (fictional site comparison only).</p>
+</section>
+
+<section id="urban-growth" data-archive="20-urban-growth">
+  <div class="card-head"><h2>20 · Land cover context (ESA WorldCover 10 m + MCD12Q1)</h2><div class="card-actions"><span id="urban-growth-badge" class="badge badge-local">Local verified · DB unknown</span><button type="button" class="live-btn" data-live-slug="20-urban-growth">Fetch live</button></div></div>
+  <p class="caveat" id="urban-growth-caveat">ESA WorldCover 10 m N21E078 1024×1024 overview class counts (2020 v100 &amp; 2021 v200) — algorithm &amp; overview updates mean raw counts do NOT establish validated urban expansion rates.</p>
+  <p id="urban-growth-status" role="status">Loading verified archive…</p>
+  <dl id="urban-growth-meta" class="meta-grid" hidden></dl>
+  <div id="urban-growth-geo"></div>
+  <svg id="urban-growth-chart" class="chart-svg" viewBox="0 0 560 170" role="img" aria-label="ESA WorldCover built-up overview fraction chart" hidden></svg>
+  <div id="urban-growth-rows" class="table-wrap"></div>
+  <div id="urban-growth-ctx" class="context-box" hidden></div>
+  <p class="preview-note">DB metadata remains unknown (pending DB approval) · <a class="preview-link" data-preview-slug="20-urban-growth" href="/platform/preview/20-urban-growth">Open synthetic 3D preview</a> (fictional urban grid only).</p>
+</section>
+
+<section id="catalog">
+  <div class="card-head"><h2>01–20 · Provenance &amp; unknown vs synthetic distinction</h2><span class="badge badge-unknown">11 archive · 1 hold · 1 live · 7 unknown</span></div>
+  <p>Hosted DB metadata rows (observed vs unknown via owner-only Supabase RLS) are reconciled dynamically with on-demand NASA/NOAA live upstream endpoints (with explicit archive-fallback labeling) and validated Western Ghats 3D DEM (01). Proxy/source context is never claimed as a module's measured target, and NEO/biological/hazardous modules remain untouched synthetic previews.</p>
+  <p id="catalog-status" role="status">Waiting for archive and database status…</p>
+  <div id="catalog-table" class="table-wrap"></div>
+</section>
+</main></body></html>

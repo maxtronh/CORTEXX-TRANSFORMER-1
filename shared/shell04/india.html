@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildfire · India</title><script defer src="/wildfire-live.js"></script><script defer src="/india.js"></script></head>
+<body><main><h1>Wildfire Intelligence</h1><p>India · synthetic points on a longitude and latitude grid. No imagery or terrain.</p>
+<svg viewBox="0 0 600 300" role="img" aria-label="India preset, 68.1–97.5 east and 6.7–37.1 north">
+<rect width="600" height="300" fill="#112d40"/><path d="M0 150H600M300 0V300" stroke="#56818f"/>
+<text x="10" y="23" fill="white">37.1° N · 68.1° E</text><text x="460" y="287" fill="white">6.7° N · 97.5° E</text><g id="markers"></g></svg>
+<button id="firms-load">Reload sample</button><input hidden type="checkbox" id="firms-auto">
+<label>Confidence <select id="firms-filter"><option value="all">All</option><option value="high">High</option></select></label>
+<p role="status" id="firms-status"></p><table id="firms-table"><caption id="firms-caption"></caption>
+<thead><tr><th>UTC</th><th>Latitude</th><th>Longitude</th><th>Confidence</th><th>MW</th></tr></thead><tbody id="firms-rows"></tbody></table></main></body></html>

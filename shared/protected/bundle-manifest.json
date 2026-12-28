@@ -1,0 +1,669 @@
+{
+  "schema": "cortex-bundle-manifest/v1",
+  "module_count": 20,
+  "file_count": 110,
+  "total_bytes": 2405931,
+  "manifest_sha256": "f4f9fc489ad4fc3dbacf3d5d536a6680e10ce6d55fd21826c3d30459195911dd",
+  "files": [
+    {
+      "path": "CORTEXX_TRANSFORMERS_Diagrams_and_Workflows/PROJECT_DIAGRAMS_INDEX.md",
+      "size": 2559,
+      "sha256": "5ca48931abaa74e815f8a7d4da3aa089f3eab8e4e6d224f74bc2d7a697983831",
+      "sha1": "49d484d5860fb672c1dca8801ca2bd478eef1f26"
+    },
+    {
+      "path": "main.py",
+      "size": 327,
+      "sha256": "e08e2f2afe1fbf7d8f861df019a5ab76fb3a940fdb4c7b5bbe0db0ca5df7d17a",
+      "sha1": "bded5c75b46bb0ea63931d47cde6f52edde2bb23"
+    },
+    {
+      "path": "projects/01-wildfire/src/wildfire_intelligence/static/wildfire-live.js",
+      "size": 12114,
+      "sha256": "e2e8cc825ac61aff35490e4e4fd59247276cfb54da78061473d2bbb25c50b21c",
+      "sha1": "66090f8bfa528414a3461b967684069dfcd222cd"
+    },
+    {
+      "path": "projects/02-agriculture/static/app.css",
+      "size": 915,
+      "sha256": "29787dd47932c783027bb64774d90f5ee01f024e93c6b74cdcb81533e5b13e01",
+      "sha1": "eae20683d0ef9c37313f9d5119a56ee8fc8e8f6c"
+    },
+    {
+      "path": "projects/02-agriculture/static/app.js",
+      "size": 9372,
+      "sha256": "982740115f042c1fa13a5fba3426992e8466f52a3dd8d68cb433ef7d34c9b1e9",
+      "sha1": "3877149ca6e242b3af79c91c38d370560f508ea6"
+    },
+    {
+      "path": "projects/02-agriculture/static/index.html",
+      "size": 3064,
+      "sha256": "6232b16f8da685608b9b8168c0c47e55d6540f3c3b4213aa22d81e03b896e318",
+      "sha1": "6c2228da66b6e9f687fcc809f340e99259398551"
+    },
+    {
+      "path": "projects/03-flood/static/index.html",
+      "size": 3450,
+      "sha256": "74c15bf93a18dbdeb336061772a3100b8abf37f3b74d229488e2cbdb9fec575b",
+      "sha1": "8c6212cef48cee8c4ae238d6079f4dc65ef70512"
+    },
+    {
+      "path": "projects/03-flood/static/view.mjs",
+      "size": 5686,
+      "sha256": "7a71cec352bcca9bca2adee5328d9be1eb4acc04a58a1d08f92e91452feffadc",
+      "sha1": "88405536e09f10c14844e1ab79c7ffb86da6ec72"
+    },
+    {
+      "path": "projects/04-coastal/static/index.html",
+      "size": 3983,
+      "sha256": "9077013bd1832878ce99d308eaa518df1d38c96a4ac0b4f36a22cb506a8324a4",
+      "sha1": "005025db0add51e32a751d4b32bce43a8289bdf2"
+    },
+    {
+      "path": "projects/04-coastal/static/map.mjs",
+      "size": 6391,
+      "sha256": "c1fd616fe8b8f3e14ae8ebb9e9401589ce914d8e2ed3c4fd508f5363f97a7878",
+      "sha1": "f6ecab24c0c4fd42429122b1eba4b4985f8ae883"
+    },
+    {
+      "path": "projects/05-urban-heat/src/urban_heat_intelligence/static/heat-contract.mjs",
+      "size": 3378,
+      "sha256": "8f3c5ff06c572f312200b69b1eb2057b911f62f695ef225d033d4b9345f4396f",
+      "sha1": "ced610c2e7e129a76c6b1aeb0f7397396aca2c6f"
+    },
+    {
+      "path": "projects/05-urban-heat/src/urban_heat_intelligence/static/heat-map.html",
+      "size": 3122,
+      "sha256": "2d2f29bd00ff604842067b57f0ec08a6e053dfbc843377913e62ee45ca1857dc",
+      "sha1": "83011ce199eda53d1e32e6ad4ba0e08caf72bef8"
+    },
+    {
+      "path": "projects/05-urban-heat/src/urban_heat_intelligence/static/heat-map.mjs",
+      "size": 6336,
+      "sha256": "4d322f94a640c25347843495d04fb4f5b9de0a363733ff6d0df16faebf1d94da",
+      "sha1": "791abf8cd4a51088fa6733674d104586e10e8921"
+    },
+    {
+      "path": "projects/06-air-quality/demo/index.html",
+      "size": 3432,
+      "sha256": "1ed979ffdb6bb00b75c0cb76f3990526530e7ed08c38715ee60cce17a8bdd1ae",
+      "sha1": "7a137faa2bc5da8ac2aa7e61b295f315884cf6ce"
+    },
+    {
+      "path": "projects/06-air-quality/demo/view.mjs",
+      "size": 7020,
+      "sha256": "3c89b7e714e105e51d92084cd855ddf36676765d575c2156e969168b47418eb4",
+      "sha1": "32adda3ea8a520a2ef3a005731629a4a07b1c7ab"
+    },
+    {
+      "path": "projects/07-neo/orbit-demo/index.html",
+      "size": 2121,
+      "sha256": "3f59fbe94008228d351dd88a55b6414efb1a420188ed16683bd39a262beb39d0",
+      "sha1": "60c8d9cf0dd02afd0171805922e7c2bd293db7be"
+    },
+    {
+      "path": "projects/07-neo/orbit-demo/viewer.mjs",
+      "size": 5320,
+      "sha256": "6c63fd30a24beaac7df7bcc23a64963cd8281fc84f4f0a4d66a9b19c2ffcf71a",
+      "sha1": "df2bc83a59e277cb1c4355923b67e77a46478f81"
+    },
+    {
+      "path": "projects/08-water/demo/index.html",
+      "size": 2488,
+      "sha256": "2413ce7ccd1cd17db39ee6c5d19f227c6a7293b2b8450ff10923ae6948871024",
+      "sha1": "069ec6945ad7494b697faf3efca9ed0b9d0727b5"
+    },
+    {
+      "path": "projects/08-water/demo/view.mjs",
+      "size": 5763,
+      "sha256": "ac94b136d2e44200ff07166bc21950e8f352dd4c76b092637c7c269edc38225c",
+      "sha1": "bf173d9356000fa0cd95f989fbce5518571c8e18"
+    },
+    {
+      "path": "projects/09-landslide/demo/index.html",
+      "size": 2350,
+      "sha256": "0e89a99ffd3904e7624a6f2ed7fb8e1c83d5c206e041230b6ff478c3391bc81a",
+      "sha1": "92f1a1aca7549ef8087cdbee610638e2c8062dd3"
+    },
+    {
+      "path": "projects/09-landslide/demo/view.mjs",
+      "size": 6049,
+      "sha256": "0e3a5dbd350ac6e079087f898386c5d1bc2887737f1049a2aadc113808bd1779",
+      "sha1": "d73fe4fd8680db6c492097cc0509893ebaad33b8"
+    },
+    {
+      "path": "projects/10-space-life-science/telemetry-demo/index.html",
+      "size": 2272,
+      "sha256": "4d938909ee7f910c89b5c1aa34343b19ac9d71e0114aed1bfe95abbfedb5730d",
+      "sha1": "54b62ab4aeb8e41943922a93dc40e6ba1f306500"
+    },
+    {
+      "path": "projects/10-space-life-science/telemetry-demo/view.mjs",
+      "size": 4826,
+      "sha256": "f058a599ede4dc07c70352669f8437a577a9bd725135b922d6a1c9afedaaba0f",
+      "sha1": "397330f03254aa59117d22b6456422bb7a611b42"
+    },
+    {
+      "path": "projects/11-methane/demo/index.html",
+      "size": 2172,
+      "sha256": "3ee4387de8c4ab1c23787e1945bca9f82f336f34c1e17c0054c4110c6a888487",
+      "sha1": "a47f78a21567cdea837001c41159c20bc68a112c"
+    },
+    {
+      "path": "projects/11-methane/demo/view.mjs",
+      "size": 5536,
+      "sha256": "70249a894d4dd18bc32573a8c23d9072f9e2fa1711049529fd1b411707420400",
+      "sha1": "6587179254c358e14415689b3bbec68a8dde7389"
+    },
+    {
+      "path": "projects/12-marine-ecosystem/demo/index.html",
+      "size": 2076,
+      "sha256": "1f886db87221bb0cab02913ed7b99d80a0c5e6930d14aeac3f7db2035f173f17",
+      "sha1": "12a0c4a461d3f646f68dfca818d98189a35cfae2"
+    },
+    {
+      "path": "projects/12-marine-ecosystem/demo/view.mjs",
+      "size": 5289,
+      "sha256": "9a8b580a564c719896127879d7787139b1e95ae5d036761fafdf762efeaa7b0e",
+      "sha1": "37d0d1b75145a742ef5f98ded900f2a739e4f4cb"
+    },
+    {
+      "path": "projects/13-glacier/demo/index.html",
+      "size": 2386,
+      "sha256": "73b7f1b5fe832751584ae59443ff9dc915b0ee994e490ff79d71742c8cafcc37",
+      "sha1": "c5acfb8999d12475a4981b394a19eb956344e7b9"
+    },
+    {
+      "path": "projects/13-glacier/demo/view.mjs",
+      "size": 4476,
+      "sha256": "4f5197f303de00a2bb6c7889f49b826330812bd06acd97a445c664122c7457dd",
+      "sha1": "2d07db7280246667a35e8aff62437a15f8538a7d"
+    },
+    {
+      "path": "projects/14-coral-reef/demo/index.html",
+      "size": 2183,
+      "sha256": "fba626841f7e95ed79dff01dcf77037a713b4426a979418fc1594c8e29409040",
+      "sha1": "30f19ddf1724623d84c03a4fb2ffca7acecdbf95"
+    },
+    {
+      "path": "projects/14-coral-reef/demo/view.mjs",
+      "size": 4736,
+      "sha256": "e8aabd983b9aab568292997ae65b9e9ab3b9a2207ab2bd23d342d1f315277cd9",
+      "sha1": "90ca9f9978ff2cdd1cf8795a41a1f61c74040846"
+    },
+    {
+      "path": "projects/15-dust/demo/index.html",
+      "size": 2298,
+      "sha256": "35bc566864cd9a23946556454e01e6cc002fc4eeb70139e5fe85f9c1e207e425",
+      "sha1": "bf22db4c0563f39a00f8aeb4348158648e50623f"
+    },
+    {
+      "path": "projects/15-dust/demo/view.mjs",
+      "size": 4884,
+      "sha256": "f3a743b72961f6a89d17ec0f477609524c41c9eac23fc60e482ce5cb998c4a26",
+      "sha1": "f4c06bbf15e4b0d9e5c8e9b1dbb47737d163e878"
+    },
+    {
+      "path": "projects/16-ocean/demo/index.html",
+      "size": 2368,
+      "sha256": "ad8247be1c22a203618144848111dcd1fa552d5ef8c4f357ceda7f93f6d697fa",
+      "sha1": "defd5902e2fe2e480a7283b116dea6b9d67b371a"
+    },
+    {
+      "path": "projects/16-ocean/demo/view.mjs",
+      "size": 4824,
+      "sha256": "e088dec58cebdee6cf5045453a40e98f43b2f1edf3d99dcc66f82b75fbf19d30",
+      "sha1": "c4d6886b7ebe3c3d5bfc8692b622d17d96c21c93"
+    },
+    {
+      "path": "projects/17-solar/demo/display.mjs",
+      "size": 63,
+      "sha256": "a861c7fdca66290324ab94230ac747b00fd6be504fb117ed624e96235aecc35d",
+      "sha1": "7a537f301fb859529bdc30a7212a5ebebb56af3b"
+    },
+    {
+      "path": "projects/17-solar/demo/index.html",
+      "size": 1963,
+      "sha256": "ec3a8fff0a20aaa1f79aff2660d36c7cd1edc4be17120a74e3ca814dac71108c",
+      "sha1": "6d1a8fb3a5f269152a5074d142f639d64bc40d90"
+    },
+    {
+      "path": "projects/17-solar/demo/view.mjs",
+      "size": 5113,
+      "sha256": "520593906ec06a786294d4e562f9dbc63cac5ed6fc8f134f1c98648bb93f6c66",
+      "sha1": "3529a13d4c878c86abf30e984cab73df69445497"
+    },
+    {
+      "path": "projects/18-subsidence/demo/index.html",
+      "size": 2177,
+      "sha256": "e21910a7bd23a5b6eb186c3c3acba13f27c5745dbafdd122f91d0dcdfcfb59b0",
+      "sha1": "559d28638f15581fa56c00c44ce6074db8da645d"
+    },
+    {
+      "path": "projects/18-subsidence/demo/view.mjs",
+      "size": 4817,
+      "sha256": "3d53931ac5e1fd885d8f8e84b8aead202c7b6d22dcfd78547177c262d8f8d65c",
+      "sha1": "175c952cff8259d8c882e03c0a16cead7e00010a"
+    },
+    {
+      "path": "projects/19-forest-carbon/demo/index.html",
+      "size": 2251,
+      "sha256": "f4a15ba94e34e4c2825cfac09ca8bcde45c727b04bbba628c9de8033d619c0cf",
+      "sha1": "cde3c4f94ace7ea64e3a32bd35ac8f54c22fbfaa"
+    },
+    {
+      "path": "projects/19-forest-carbon/demo/view.mjs",
+      "size": 5142,
+      "sha256": "780fbf8c90806daea9c887a39328b9f32cfbe441b92bb24f2d105ba2adf47382",
+      "sha1": "89ea49455e0197a3a1ca3e0ec50e2120f54291db"
+    },
+    {
+      "path": "projects/20-urban-growth/demo/index.html",
+      "size": 2484,
+      "sha256": "dfb37e02e46a0dadb3df2dac4172d1110cbaff52f4038f27071bf141c7745360",
+      "sha1": "1cdd505c7ed7bb227586798f8b06ab370283b8b1"
+    },
+    {
+      "path": "projects/20-urban-growth/demo/view.mjs",
+      "size": 6144,
+      "sha256": "06b5982873b659c6c6582e9194309711be1e7658a89f2af30e56294a645d36f1",
+      "sha1": "3ef99145ca81074d90cd6d6fa8cc0e56c8b2fed2"
+    },
+    {
+      "path": "requirements.txt",
+      "size": 93,
+      "sha256": "d0e6ad3c834dcc68e6cd5b9efcbd6ed7bee830bcff699293ad90387406bfc9e8",
+      "sha1": "7c82a773856a7fb2c2e7ad9ea5a2e1039ee7e85d"
+    },
+    {
+      "path": "shared/mission-review/app.js",
+      "size": 20826,
+      "sha256": "e29cefed22559106f2589a42d7b8a96b49405b6d4f59c6d556e1ca207e52ca1f",
+      "sha1": "92fac754d2c3c0ca5c9078cbcd8af54dbeb74d93"
+    },
+    {
+      "path": "shared/mission-review/index.html",
+      "size": 3390,
+      "sha256": "443b33508b8af54bd60d9c480bef51be0ec6d4c17fb65a9a9303afbceb165605",
+      "sha1": "2452e2edee415518e946639ccc262ab051d19793"
+    },
+    {
+      "path": "shared/mission-review/style.css",
+      "size": 6223,
+      "sha256": "1291396162ff3a70dff550af5217e04db99b5bfb73d2dd71ca7175a2f3abb560",
+      "sha1": "782f6e4c21fabb2e751c2e209bbb5f7054214562"
+    },
+    {
+      "path": "shared/protected/admin.css",
+      "size": 6997,
+      "sha256": "907651e1823b256a117dae2efa20176b6d5755ffb950eb5aaa1547c74b1b7b04",
+      "sha1": "f89ba9b719a66b9a19d29cb27d7271cf78751d6d"
+    },
+    {
+      "path": "shared/protected/admin.html",
+      "size": 5046,
+      "sha256": "a4ad1554c574ad77e049a51995a026e91efba08c1aa5a9baf2729a37bc8332fb",
+      "sha1": "0458693bbdd3645605d033c6bbee1f4d08914cc7"
+    },
+    {
+      "path": "shared/protected/admin.js",
+      "size": 11078,
+      "sha256": "597d7fe1d07c5348595543f2aef113f8723f301c0c53467140f13999317485f4",
+      "sha1": "e4098f08f81cfd2916d326bf9401afd21b04d413"
+    },
+    {
+      "path": "shared/protected/app.py",
+      "size": 40460,
+      "sha256": "c65e1c26945a53232fa47c85b10acc95ee5a305f908f6b413f0b03f183fcea8d",
+      "sha1": "0e94d35d2b300ec0e718661f0d71f42f0b3ca5fe"
+    },
+    {
+      "path": "shared/protected/archive.json",
+      "size": 12769,
+      "sha256": "f1cfa17decd2b68f853ba52e5ec69502e14ba38f7680c6d79a7ea76416acf960",
+      "sha1": "f66c2ba254275a9f13ca3e01521456ae41dfee3c"
+    },
+    {
+      "path": "shared/protected/bundle_manifest.py",
+      "size": 17682,
+      "sha256": "5982a544e0f2ac10f05842e7cd7caa05798e6ca189e3866fe6855ec393ca55f4",
+      "sha1": "0b1093314bf7854dd7d6a1672923eee0a63734fb"
+    },
+    {
+      "path": "shared/protected/durable_state.py",
+      "size": 7939,
+      "sha256": "d1cf0808e79b38a30cfd54a6e954f00e15acd753a05909fcf79714629dd9a8eb",
+      "sha1": "e142c85ffaddb0f0cd996d4b0189a593dc9607e4"
+    },
+    {
+      "path": "shared/protected/guard.js",
+      "size": 1517,
+      "sha256": "b708592c5fada843d8bc84aed073d582c4a75236deb9c5a9e5c9608854c41200",
+      "sha1": "657424d516ccfb281cf41a13b9726dd3c9d42b34"
+    },
+    {
+      "path": "shared/protected/login.html",
+      "size": 864,
+      "sha256": "2901c75b77dab6f2cf9715aa68b377e35c4784af9467381d0cd22fe588eb6d0b",
+      "sha1": "831f78e53ca7ea0586ddbdc6a799bb5175bfb9f7"
+    },
+    {
+      "path": "shared/protected/mission_vendor/LICENSE.maplibre",
+      "size": 5984,
+      "sha256": "ee5fc05a0677eaf69601d2c7db0d9ecd6cc27c3abc1d0733bc9ed34707cf8ef2",
+      "sha1": "b0d2e08b85de59400517c0174ac3bb06ee2e140d"
+    },
+    {
+      "path": "shared/protected/mission_vendor/maplibre-gl-shared.mjs",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha1": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+    },
+    {
+      "path": "shared/protected/mission_vendor/maplibre-gl-worker.mjs",
+      "size": 506836,
+      "sha256": "e3fcb6ebf12f6192267019387b9d430c84303a78102e8270340f5366099dbd57",
+      "sha1": "4c12b21398c8ca25a1dea7de1178b183f32057f5"
+    },
+    {
+      "path": "shared/protected/mission_vendor/maplibre-gl.css",
+      "size": 71325,
+      "sha256": "f93fe18e5d97ae0253cd2466781e5fb0f44504f89506b8d7a6eb5913c10a5f08",
+      "sha1": "92587a799f17d5d17a877fdf3e33d28c0ee8e9c0"
+    },
+    {
+      "path": "shared/protected/mission_vendor/maplibre-gl.mjs",
+      "size": 1040808,
+      "sha256": "f99eb3be858d8282bb7d02c7b5523e733b5a1dbd2ed9fcd80ca0439d9ee2b2f5",
+      "sha1": "12b31a4c21ec7d3358d3d8e63dc4114fccc906e7"
+    },
+    {
+      "path": "shared/protected/operations_status.py",
+      "size": 7867,
+      "sha256": "0821569bda15ab50a21edc138c6f064e86f90bfd0a2c5175c2b99c85f258e96c",
+      "sha1": "c82c32ef990c0c719ec511435c248af08907d361"
+    },
+    {
+      "path": "shared/protected/shell-fixtures.json",
+      "size": 246704,
+      "sha256": "f62eef2acb0b434bef54be4c319f1a4df70ba288b8e5b31c8fa59b1f2e464ba5",
+      "sha1": "26f9a352674d3144a1cd802280925d5169eb6e41"
+    },
+    {
+      "path": "shared/protected/shell_bridge.py",
+      "size": 10959,
+      "sha256": "3ad664e72e4fc9d86853cebbb75101b89068317d0b686b8f3bb2d77e79dd839e",
+      "sha1": "d4409a9e428bf84fd55532f53e656875af89fa03"
+    },
+    {
+      "path": "shared/protected/sources.py",
+      "size": 12436,
+      "sha256": "8e31ae3711167758f1b8ef257709441f0616b36b9c55a6f71036a3be7bf85429",
+      "sha1": "95f811e67484a2202f25616e63a5402f917d5dfe"
+    },
+    {
+      "path": "shared/protected/sources_archive.py",
+      "size": 9499,
+      "sha256": "bc6d1cbf44795e1f11dcd180a09dfd148f37262320774a85bdeb26d3080ec28c",
+      "sha1": "0bba8c19a41077a24b13f58cffba7c27c69ea576"
+    },
+    {
+      "path": "shared/protected/sources_catalog.py",
+      "size": 10927,
+      "sha256": "4395675c2495c679079b8e707e16ddcec70cbd3b16f571081a3a048d18dbf42a",
+      "sha1": "7261d250263ac81b76e1fbbfefe1638a7c44ced3"
+    },
+    {
+      "path": "shared/protected/sources_live.py",
+      "size": 14832,
+      "sha256": "5c53566033ce7f1341c08871605354680b8b95f656f662a240863b09a4b39df2",
+      "sha1": "30bdb1c2355a734148ec90f59279174cfaba79c5"
+    },
+    {
+      "path": "shared/protected/sources_specs.py",
+      "size": 5648,
+      "sha256": "a49ea27538c65fd5f26da7f623f067dd84ff24cc960324581bbcd0fbb1c32a6e",
+      "sha1": "d485066e9b692523117373ae322d135f973cb159"
+    },
+    {
+      "path": "shared/protected/terrain-grid.json",
+      "size": 20642,
+      "sha256": "9e41eaeb8db2ef51c055c987adcca2c2db5ea0e5707ef82372a53897be904f31",
+      "sha1": "faba9c1cafcab0ae6915a3b44a4a474cebfcbe03"
+    },
+    {
+      "path": "shared/protected/ui.js",
+      "size": 21940,
+      "sha256": "2fe8995abb60484b5b3319fa4029e8d9b9fdfd0a22f121a7b5e8d6e558e64741",
+      "sha1": "113c7255275f7178196e9a0f7d6f5d40095b55dd"
+    },
+    {
+      "path": "shared/protected/viewer3d.js",
+      "size": 17547,
+      "sha256": "61946f28a4481fdcb776c4c734ec26428830b37b06ef1c07a2085dd86f783bff",
+      "sha1": "7adeaa0ab610751a6fa57189ede9a6ed3899475d"
+    },
+    {
+      "path": "shared/protected/workspace.html",
+      "size": 20375,
+      "sha256": "04e1aceb1302361f161ea5386cb84b51d1f85fde8dfab6b52c74a9181f28b1b2",
+      "sha1": "dfa6f8fda420a8fc000daf88be31d9974174febe"
+    },
+    {
+      "path": "shared/shell04/india.html",
+      "size": 1221,
+      "sha256": "f39ffc1a1d0d81ee0f741acdb8fc242c4f999534203da7ff37404de36c89f1a0",
+      "sha1": "fc54de3727b67690a023d4888c093aaf2f5058d5"
+    },
+    {
+      "path": "shared/shell04/india.js",
+      "size": 666,
+      "sha256": "fcded60f8b9cef0f08005850b6e716cebcdc32a4d6c89b6906bf62906a0b5396",
+      "sha1": "5f00d53608da08823944ac7e73ed96a957b2c4db"
+    },
+    {
+      "path": "shared/shell04/session.js",
+      "size": 1863,
+      "sha256": "d6497fdfa297f04d2bc32c897fc9069aa45ea9e775000385d8a8d0428eb98f0d",
+      "sha1": "49deb047621c66dedbee9897e89e325721c7167e"
+    },
+    {
+      "path": "shared/shell04/shell.css",
+      "size": 1097,
+      "sha256": "d9fa874b50979566cdba1bca0cf1c16cfe5679fd743971b083103346a350ff30",
+      "sha1": "1fd262ec3a607f4d889691b45b16ee2db096bb5d"
+    },
+    {
+      "path": "supabase/functions/p03-flood/contract.mjs",
+      "size": 4820,
+      "sha256": "eda7282f887887c1a16eb40db04c5ef58da1b6aa58d1feaf15daa6a4b346ef54",
+      "sha1": "aeb4dbcf662dfdd08826adca5e0d670005af6964"
+    },
+    {
+      "path": "supabase/functions/p04-coastal/contract.mjs",
+      "size": 5619,
+      "sha256": "5f013212ba73c3775eee105f44c762114c32269342cadea87a95080e085a4724",
+      "sha1": "38085e99d98990214d4021d9c446fe252b00d2c0"
+    },
+    {
+      "path": "supabase/functions/p06-air-quality/contract.mjs",
+      "size": 5165,
+      "sha256": "5789489f1f40027d41f0062a3695789781b9584bae073cf47f876a9ef19314ae",
+      "sha1": "0c8d4f409573cfb094c72e8de0da706463daacb4"
+    },
+    {
+      "path": "supabase/functions/p07-neo/contract.mjs",
+      "size": 1716,
+      "sha256": "92d4c61e901f3c48baff1a38e03dfdac749c7b8b959ddeab291f5ea520783a9b",
+      "sha1": "b1473b98d8e640bbcb7616f24ca2c6eca8ea914e"
+    },
+    {
+      "path": "supabase/functions/p07-neo/geometry.mjs",
+      "size": 2270,
+      "sha256": "3b46925fcaba29e8db90645a967e945aaa2c06678c8decdc16926d31dd76b890",
+      "sha1": "27fc52e1957ac9c8659272c4b9f143038c24a65c"
+    },
+    {
+      "path": "supabase/functions/p08-water/contract.mjs",
+      "size": 1568,
+      "sha256": "b0860b042d436dcb1fe0b48772496ddb8cdf4a45e34f0b1c99ce6d8f99392ff0",
+      "sha1": "3ec06f532881b7982f3291960b0380c5f34c585f"
+    },
+    {
+      "path": "supabase/functions/p08-water/extent.mjs",
+      "size": 2388,
+      "sha256": "022dcd8ce2c8d11fb4b60e3759e5fdf5c84c35bbd85b55870e6cad9357548ea7",
+      "sha1": "5c97b58dbcee129016fcea6f0a5292860dcc593e"
+    },
+    {
+      "path": "supabase/functions/p09-landslide/contract.mjs",
+      "size": 1103,
+      "sha256": "99dd25bbf0b859342b9377cca8ddb3a11368fa5bb123a96a79f2ba6bfc4ae632",
+      "sha1": "3cc004f48f197473dbd4530278d085923bccb485"
+    },
+    {
+      "path": "supabase/functions/p09-landslide/screen.mjs",
+      "size": 2235,
+      "sha256": "a004c739305040089a6b71053d19e7a3b4e83f69f9308187d1500fc8dbb6c4dd",
+      "sha1": "5a798857cce027bd5b88ada37aeb012d4097ba42"
+    },
+    {
+      "path": "supabase/functions/p10-space-telemetry/contract.mjs",
+      "size": 1011,
+      "sha256": "02534a1e22eb9352ca23de4b7cf744577d2c4658927f685247f2a68b24926bc8",
+      "sha1": "5164e7b347927067069ce7e5c0243ebd1c4c93a8"
+    },
+    {
+      "path": "supabase/functions/p10-space-telemetry/telemetry.mjs",
+      "size": 2276,
+      "sha256": "ac2d521b2901d6bde844469dac26d515514fba4c7d5dfb997da8c149cf671f32",
+      "sha1": "528126345716fce39a80c8684998ac3ee0d4df55"
+    },
+    {
+      "path": "supabase/functions/p11-methane/column.mjs",
+      "size": 2568,
+      "sha256": "54f2e214ab8c5f007ac5cc94fe4c86ccb4b7e1f44c3c772371e3c1eabb9a419d",
+      "sha1": "f296b1827a5b3dcff57aa1afb56fc7557c61399f"
+    },
+    {
+      "path": "supabase/functions/p11-methane/contract.mjs",
+      "size": 1025,
+      "sha256": "903cad0d767b457723cdb1ef37293bab46cc248ae8fb517b6fb4ec8649cc42f3",
+      "sha1": "75fe0063b9df87e7def25358779dec29f27930c9"
+    },
+    {
+      "path": "supabase/functions/p12-marine/contract.mjs",
+      "size": 1014,
+      "sha256": "d435ec08bf1e7cd5d09d5cc354ebe5c2e660d627746cbbebb5d30f29083a2104",
+      "sha1": "1ec3315b61c552dd4bbb244591d403fd83a40cc9"
+    },
+    {
+      "path": "supabase/functions/p12-marine/marine.mjs",
+      "size": 2701,
+      "sha256": "3d8cb47fb4818948ca0a43bec4dbda4417a8d36bca8a41c61aff4707dc9d08ce",
+      "sha1": "6ff3cb59d86ee0622b5b92435f82ef174e8cc1de"
+    },
+    {
+      "path": "supabase/functions/p13-glacier/contract.mjs",
+      "size": 999,
+      "sha256": "51957e7e509de57b2c4019cfc0884902444c17c533a03093a0e9cc94a4fe7d85",
+      "sha1": "136685f4bee89a042ae7f0252c7788198bdff0e0"
+    },
+    {
+      "path": "supabase/functions/p13-glacier/tracks.mjs",
+      "size": 3021,
+      "sha256": "dad25286560a1dc58306df900956d8b4bbf4e86dc1f2123ed7cafd6ddf5f1855",
+      "sha1": "a39589853760600a99ec37346311085203e85fd8"
+    },
+    {
+      "path": "supabase/functions/p14-reef/contract.mjs",
+      "size": 1010,
+      "sha256": "913158cf75285f17f2bb330bb14df4dfd1e054a7bd98db0a7ec767cafb807083",
+      "sha1": "11da7dabd178fbcebecfee2d6e74400cfb8c75cb"
+    },
+    {
+      "path": "supabase/functions/p14-reef/heat.mjs",
+      "size": 1724,
+      "sha256": "76e275bbaff8207b05aa270cf2bb42f87e862f5ae2c20d47a2c00233baecad5c",
+      "sha1": "d2d7f795bf9a37ae95139ef82dd36c06d2218c31"
+    },
+    {
+      "path": "supabase/functions/p15-dust/contract.mjs",
+      "size": 1007,
+      "sha256": "71a19cba87a4c877bad1c4383b29c0bc2514d662659e6c0a77d1477e0804c317",
+      "sha1": "06e84f80f2ec56c81bf0a81ff6204ce7e6981182"
+    },
+    {
+      "path": "supabase/functions/p15-dust/swath.mjs",
+      "size": 2600,
+      "sha256": "c7912539df9fb1ac61374737d044db8d74b96e3772a69b64f5efd546bc1bb05e",
+      "sha1": "e15b46dc60a3984e3fb35418bbbe234b38e42fb6"
+    },
+    {
+      "path": "supabase/functions/p16-ocean/contract.mjs",
+      "size": 995,
+      "sha256": "79d86a9cb3347184637bf444efbbcf5092d5b94fc11232017d84ba4855fb308c",
+      "sha1": "68275781d25c4c6c413659512837f9d6a39a82df"
+    },
+    {
+      "path": "supabase/functions/p16-ocean/level.mjs",
+      "size": 2490,
+      "sha256": "7fb31640b09cf1d812f93d026b15bbf9dacb20ac366734e4b380189e25363963",
+      "sha1": "727505af9df5e40ec42b5ce1816134a15a8ee1d8"
+    },
+    {
+      "path": "supabase/functions/p17-solar/contract.mjs",
+      "size": 1007,
+      "sha256": "dc692263a16f163f4d0ac71d9956c0accaaaceeeb0a83f405d09878b310664e9",
+      "sha1": "3a7fe3740d03090cbe9556185b5df69bb17a516f"
+    },
+    {
+      "path": "supabase/functions/p17-solar/solar.mjs",
+      "size": 2293,
+      "sha256": "b47828251f9de52fe19e9c204b4a376f8959d7399e7e442b11c935804b423508",
+      "sha1": "e6b0e20a763d8e4ebe0ff31a887cfdda55738370"
+    },
+    {
+      "path": "supabase/functions/p18-subsidence/contract.mjs",
+      "size": 1025,
+      "sha256": "da034e0acf13847db28be11557cf32f48485fb08d6b55d2fb4bfb2a126a368f4",
+      "sha1": "2eb3481d8a08d6d5156fb6bb96838b58823be001"
+    },
+    {
+      "path": "supabase/functions/p18-subsidence/los.mjs",
+      "size": 2006,
+      "sha256": "b43bbe6f1ac2fbee99280052c2e96eefbdf8688833ba0b7612a88e6b67cf423c",
+      "sha1": "a18fdd8b08bbfd098e3af6a4dc7eb62d7e1395f3"
+    },
+    {
+      "path": "supabase/functions/p19-forest-carbon/contract.mjs",
+      "size": 1009,
+      "sha256": "e0590276c6f7c31f4d7d3b3d628c45f2bcf75217f5d802b7552e72a5d7ff112a",
+      "sha1": "525c961b267d5936ad487e52ce630f3282b79607"
+    },
+    {
+      "path": "supabase/functions/p19-forest-carbon/forest.mjs",
+      "size": 2590,
+      "sha256": "05037b8cb0db862839f48fae02f5de0b46432621a8528b69417fa0e9baab20e3",
+      "sha1": "2839a09bc91532eaae01770cf0ffdc00ae59f9d7"
+    },
+    {
+      "path": "supabase/functions/p20-urban-growth/contract.mjs",
+      "size": 1023,
+      "sha256": "1bc21ab96c1f818a7c8a9945627a6c3cc9a533f1ecdca2fbaccfc2f074479ab1",
+      "sha1": "6acc5cb8bcaa626d59ffb8610611184cb60febfc"
+    },
+    {
+      "path": "supabase/functions/p20-urban-growth/growth.mjs",
+      "size": 2839,
+      "sha256": "fa6d8eb52df8f2138fe8bed7273a188d902370ad3897a0f5e28e2c39fb4991fa",
+      "sha1": "8f0f8996cf81fd35bd833423d580dd4e92d384ab"
+    },
+    {
+      "path": "vercel.json",
+      "size": 1034,
+      "sha256": "34d6af3636198a016d6250dc355d4bf247363ccb0fc0ab940765cf60df8b0143",
+      "sha1": "ac8791d0092c47ed09becc63339660c1f5b88c75"
+    }
+  ]
+}

@@ -4,7 +4,35 @@
 
 **Team:** Manthan (programme/AI architecture), Yugwardhan (GeoAI/computer vision), Sumit (data engineering/backend), Manoj (scientific research/QA).
 
-**Status:** Day 1 — project foundation and data-feasibility audit. This repository is a starter workspace, not evidence that any model is trained or validated.
+**Status:** Integrated 20-module local/staging release candidate (owner-only auth gateway, P0 durable PostgreSQL security schema/adapter, offline archive/DEM bundles, and reproducible verification suites). This repository does **not** certify hosted cloud readiness, live NASA/NOAA data freshness, or trained scientific hazard/yield model accuracy without owner environment setup and live validation.
+
+## Integrated Architecture & Verified Entrypoints
+
+- **Protected Host ASGI Entrypoint:** [`main.py`](./main.py) re-exports [`shared/protected/app.py`](./shared/protected/app.py) (`vercel.json`, `requirements.txt`). Routes cover `/workspace`, `/mission` ([`shared/mission-review/`](./shared/mission-review/)), `/admin` ([`shared/protected/admin.html`](./shared/protected/admin.html)), `/terrain` (Copernicus WorldDEM-90 65x65 Western Ghats DEM), `/platform/preview/<slug>`, and all 20 `/platform/projects/<slug>` modules via [`shared/protected/shell_bridge.py`](./shared/protected/shell_bridge.py).
+- **Evidence & Source Separation:**
+  - `observed` DB archives (`02, 03, 04, 05, 06, 09, 15, 17`), with `04-coastal` Jan–Jul 2024 preliminary NOAA CO-OPS data explicitly withheld (`quality_hold`) and `03-flood` fallback rainfall isolated from `02-agriculture` temperature.
+  - `observed_local_archive` verified extracts (`08-water`, `13-glacier`, `16-ocean`, `20-urban-growth`; promotion SQL prepared in [`shared/protected/metadata-proposal.sql`](./shared/protected/metadata-proposal.sql)).
+  - Opt-in FIRMS VIIRS NRT (`01-wildfire`) and untouched synthetic previews with `unknown` live status (`07, 10, 11, 12, 14, 18, 19`).
+- **P0 Durable Security State:** [`shared/protected/security-state.sql`](./shared/protected/security-state.sql) (`cortex_security` private schema, narrow `cortex_security_worker` / `cortex_security_retention` roles, atomic `SELECT ... FOR UPDATE` rate limiting, non-evicting revocation storage, zero persistent bearer tokens) paired with [`shared/protected/durable_state.py`](./shared/protected/durable_state.py). Hosted mode (`VERCEL=1`) fails closed (`503`) unless `SUPABASE_PUBLISHABLE_KEY`, `CORTEX_SESSION_SECRET`, `CORTEX_OWNER_EMAIL`, `CORTEX_ALLOWED_HOSTS` / Vercel host, `CORTEX_STATE_URL` (`https://`), and `CORTEX_STATE_TOKEN` are configured and healthy.
+
+## Reproducible Local Verification
+
+```powershell
+# 1. Deterministic runtime manifest & stage parity (110 files, 20 modules)
+$env:PYTHONPATH='shared/protected;.'; python -B -u shared/protected/bundle_manifest.py --verify
+
+# 2. Isolated PostgreSQL (PGlite) RLS, multi-worker durability, churn, and outage fail-closed tests
+node shared/protected/metadata-test.cjs
+node shared/protected/commercial-schema-test.cjs
+$env:PYTHONPATH='shared/protected;.'; python -B -u shared/protected/durable_state_test.py
+
+# 3. Backend unit, source, auth, Shell04, Node (154 checks), pytest, and Edge/Chromium E2E
+$env:PYTHONPATH='shared/protected;.'; python -B -m unittest operations_status_test product_routes_test coral_context_test -v
+$env:PYTHONPATH='shared/protected;.'; python -B -u shared/protected/sources_test.py
+$env:PYTHONPATH='shared/protected;.'; python -B -u shared/protected/auth_test.py
+$env:PYTHONPATH='shared/shell04;projects/01-wildfire/src;shared/shell04/serve'; python -B -u shared/shell04/check.py
+$env:PYTHONPATH='shared/protected;.'; python -B -u shared/protected/showdown_browser_test.py
+```
 
 ## What we do first
 

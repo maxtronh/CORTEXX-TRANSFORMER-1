@@ -1,0 +1,14 @@
+import {handler} from './handler.mjs';
+Deno.serve(handler(async (req: Request)=>{
+  const authorization=req.headers.get('Authorization');
+  if(!authorization?.startsWith('Bearer '))return null;
+  const project=Deno.env.get('SUPABASE_URL');
+  const apikey=Deno.env.get('SUPABASE_ANON_KEY');
+  if(!project||!apikey)throw Error();
+  const res=await fetch(new URL('/auth/v1/user',project),{
+    headers:{authorization,apikey},redirect:'error',signal:AbortSignal.timeout(5000)
+  });
+  if([401,403].includes(res.status))return null;
+  if(!res.ok)throw Error();
+  return {user:await res.json()};
+}));

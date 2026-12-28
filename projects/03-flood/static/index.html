@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>NASA 20X · Flood Intelligence</title>
+<style>body{margin:auto;max-width:70rem;padding:1.2rem;font:1rem/1.5 system-ui;background:#0d171f;color:#ecf6ff}h1{margin-bottom:.25em}p{max-width:75ch}.notice{border-left:.25rem solid #ffd57c;padding:.5rem .8rem;background:#273240}fieldset{display:flex;gap:1rem;flex-wrap:wrap;border:1px solid #5e7689;margin:1rem 0}label{display:grid;gap:.25rem}button,input,select{font:inherit;min-height:2.6rem}svg{width:100%;height:auto;background:#122434;border-radius:.5rem}table{text-align:left}th,td{padding:.4rem .7rem}a{color:#91dbff}:focus-visible{outline:3px solid #ffd57c}output{font-weight:600}button{padding:.5rem 1rem;align-self:end;background:#abe8ff;color:#0d171f;border:0;border-radius:.4rem}select{max-width:100%}fieldset,label{min-width:0}table{border-collapse:collapse;width:100%;margin:1rem 0}caption{text-align:left;font-weight:bold}td,th{border-bottom:1px solid #375368;overflow-wrap:anywhere}svg{max-height:42vh}output{color:#abe8ff}</style>
+<script type="module" src="/view.mjs"></script></head>
+<body><main><p>NASA 20X · Project 03</p><h1>Flood Intelligence</h1>
+<p class="notice"><strong>Synthetic demo only.</strong> These polygons do not represent any observed Nagpur flood, emergency advice, depth, or forecast.</p>
+<fieldset><legend>Map controls</legend><label>Data mode<select id="mode"><option value="synthetic">Synthetic · Nagpur</option><option value="historical">Historical · unavailable</option></select></label><label>Demo scene<select id="date"></select></label>
+<label>Map pitch<input id="pitch" type="range" min="0" max="65" value="45"></label>
+<label>Map bearing<input id="bearing" type="range" min="-180" max="180" value="15"></label><button type="button" id="load">Reload</button></fieldset>
+<svg viewBox="0 0 720 440" role="img" aria-labelledby="map-title map-description">
+<title id="map-title">Projected 3D regional grid</title><desc id="map-description">A blue synthetic extent is overlaid on a tilted coordinate grid. No terrain or depth is represented.</desc>
+<g id="grid" stroke="#567789" fill="none"></g><g id="extent" fill="#45cfff" fill-opacity=".52" stroke="#91e9ff" stroke-width="3"></g>
+</svg><p><output id="status" aria-live="polite"></output></p>
+<table><caption>Text alternative for the selected scene</caption><tbody>
+<tr><th scope="row">Source</th><td id="source"></td></tr>
+<tr><th scope="row">Scene timestamp</th><td id="time"></td></tr>
+<tr><th scope="row">Geographic extent</th><td id="bounds"></td></tr>
+<tr><th scope="row">Geometry</th><td id="summary"></td></tr><tr><th scope="row">Coverage</th><td id="coverage"></td></tr>
+<tr><th scope="row">Quality</th><td id="qa"></td></tr></tbody></table>
+<table><caption>Illustrative features on the map</caption><thead><tr><th scope="col">ID</th><th scope="col">Geometry</th><th scope="col">Vertices</th></tr></thead><tbody id="rows"></tbody></table>
+<p>The 3D view uses a perspective projection of a flat regional grid. It has no elevation or geographical basemap.</p>
+<noscript>JavaScript is needed to select a demo scene. All polygons are illustrative only.</noscript></main></body></html>

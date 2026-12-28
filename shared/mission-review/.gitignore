@@ -1,0 +1,3 @@
+*.tgz
+package/
+__pycache__/
