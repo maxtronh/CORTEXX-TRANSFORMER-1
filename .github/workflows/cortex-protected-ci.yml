@@ -50,7 +50,7 @@ jobs:
       - name: Verify deterministic 20-module bundle manifest, ignore rules, and JS syntax
         run: |
           PYTHONPATH=shared/protected python -B -u shared/protected/bundle_manifest.py --verify
-          node --check shared/protected/admin.js shared/protected/guard.js shared/protected/ui.js shared/protected/viewer3d.js shared/protected/commercial-schema-test.cjs shared/protected/metadata-test.cjs shared/protected/pglite_state_bridge.mjs shared/mission-review/app.js
+          for file in shared/protected/admin.js shared/protected/guard.js shared/protected/ui.js shared/protected/viewer3d.js shared/protected/commercial-schema-test.cjs shared/protected/metadata-test.cjs shared/protected/pglite_state_bridge.mjs shared/mission-review/app.js; do node --check "$file" || exit $?; done
       - name: Install pinned isolated PGlite test dependency
         run: npm install --no-save --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.3.14
       - name: Validate SQL, RLS, and durable cross-worker PostgreSQL security state
