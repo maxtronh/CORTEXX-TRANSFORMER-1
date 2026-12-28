@@ -40,13 +40,24 @@ class OperationsStatusTest(unittest.TestCase):
     def test_malformed_date_identity_or_provider_not_accepted(self):
         for field, value in (("slug", "garbage"), ("project_id", True),
                              ("provider", "secret"), ("rows", [["2024-02-30"]]),
-                             ("retrieved_at", "2026-13-01T00:00:00Z"), ("rows", [])):
+                             ("retrieved_at", "2026-13-01T00:00:00Z"), ("rows", []),
+                             ("retrieved_at", "2026-01-01T00:00:00+0000"),
+                             ("retrieved_at", "2026-01-01T00:00:00+25:00")):
             with self.subTest(field=field, value=value):
                 data = copy.deepcopy(self.archive)
                 data["items"]["02-agriculture"][field] = value
                 summary = self.overview(data)
                 self.assertEqual(summary["modules"][1]["archive_state"], "unknown")
                 self.assertIsNone(summary["modules"][1]["source"])
+        for raw, expected in (
+            ("2026-12-24T04:50:33+05:30", "2026-12-23T23:20:33+00:00"),
+            ("2026-12-24T04:50:33+05", "2026-12-23T23:50:33+00:00"),
+            ("2026-12-24T04:50:33Z", "2026-12-24T04:50:33+00:00"),
+        ):
+            with self.subTest(retrieved_at=raw):
+                data = copy.deepcopy(self.archive)
+                data["items"]["02-agriculture"]["retrieved_at"] = raw
+                self.assertEqual(self.overview(data)["modules"][1]["retrieved_at"], expected)
 
     def test_secret_fields_are_never_reflected(self):
         secret = "PRIVATE_KEY_TOKEN owner@example.net C:\\Users\\secret https://private.test/?key=secret"

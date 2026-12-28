@@ -101,6 +101,29 @@ jobs:
             echo "- Commit: \`${{ github.sha }}\`"
             echo "- Manifest & UI checksum verification: \`bundle_manifest.py --verify\`"
             echo "- SQL/RLS + PGlite multi-worker durability + outage fail-closed: \`durable_state_test.py\`, \`commercial-schema-test.cjs\`, \`metadata-test.cjs\`"
+            echo "- Native PostgreSQL 17 + PostgREST gate (not PGlite): \`native_postgres_test.py --no-browser\` (digest-pinned images; forced RLS, exact limit/expiry, p_limit=1 retention race, 557 active revocations, container restart, outage 503)"
             echo "- API/Auth/Modules/Browser: \`sources_test.py\`, \`auth_test.py\`, \`shell04/check.py\`, Node 154 tests, Playwright E2E"
             echo "- Note: Hosted Vercel secrets, live Supabase OAuth/RLS, and live upstream NASA/NOAA calls remain unverified in isolated CI."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  native-postgres-security-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python runtime dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Pull digest-pinned native PostgreSQL 17 and PostgREST images
+        env:
+          CORTEX_NATIVE_PG_IMAGE: postgis/postgis@sha256:188e1d7cc374050c24805fa1e92b97f542dab6ddd402bbfd7eee5e4e6a6afa08
+          CORTEX_NATIVE_PGRST_IMAGE: postgrest/postgrest@sha256:c847127074bd26e1b8d3f7c0e6e01e5346f4b85dd34f5d699fd230af960827c0
+        run: |
+          docker pull "$CORTEX_NATIVE_PG_IMAGE"
+          docker pull "$CORTEX_NATIVE_PGRST_IMAGE"
+      - name: Run native PostgreSQL 17 + PostgREST concurrency, retention, RBAC, restart, and outage gate
+        env:
+          CORTEX_NATIVE_PG_IMAGE: postgis/postgis@sha256:188e1d7cc374050c24805fa1e92b97f542dab6ddd402bbfd7eee5e4e6a6afa08
+          CORTEX_NATIVE_PGRST_IMAGE: postgrest/postgrest@sha256:c847127074bd26e1b8d3f7c0e6e01e5346f4b85dd34f5d699fd230af960827c0
+        run: python -B -u shared/protected/native_postgres_test.py --no-browser

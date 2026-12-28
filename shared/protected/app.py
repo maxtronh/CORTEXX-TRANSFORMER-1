@@ -4,6 +4,7 @@ import base64
 import hashlib
 import hmac
 import json
+import math
 import os
 import re
 import secrets
@@ -105,17 +106,24 @@ def supabase_url() -> str:
     raw = (os.environ.get('SUPABASE_URL', DEFAULT_PROJECT) or '').strip()
     if 'SUPABASE_URL' in os.environ and not os.environ['SUPABASE_URL'].strip():
         raise ValueError('SUPABASE_URL must not be empty')
-    parsed = urlsplit(raw)
+    if any(ch in raw for ch in ('*', '\\', ' ', '\t', '\r', '\n')):
+        raise ValueError('SUPABASE_URL must be a valid https:// origin')
+    try:
+        parsed = urlsplit(raw)
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError('SUPABASE_URL must be a valid https:// origin') from exc
     host = parsed.hostname or ''
     if (
         parsed.scheme != 'https'
         or not host
+        or '@' in parsed.netloc
         or parsed.username is not None
         or parsed.password is not None
         or parsed.path not in ('', '/')
         or parsed.query
         or parsed.fragment
-        or any(ch in raw for ch in ('*', ' ', '\t', '\r', '\n'))
+        or (port is not None and not (1 <= port <= 65535))
     ):
         raise ValueError('SUPABASE_URL must be a valid https:// origin')
     return f'https://{parsed.netloc.lower()}'
@@ -157,21 +165,29 @@ def session_secret() -> bytes | None:
 
 def _normalize_host(raw: str) -> str | None:
     text = (raw or '').strip().lower()
-    if not text or any(ch in text for ch in ('*', '/', '\\', '@', '?', '#', ' ', '\t', '\r', '\n')) and '://' not in text:
+    if not text or any(ch in text for ch in ('*', '\\', ' ', '\t', '\r', '\n')):
         return None
     if '://' in text:
-        parsed = urlsplit(text)
+        try:
+            parsed = urlsplit(text)
+            port = parsed.port
+        except ValueError:
+            return None
         if (
             parsed.scheme not in ('http', 'https')
+            or '@' in parsed.netloc
             or parsed.username is not None
             or parsed.password is not None
             or parsed.path not in ('', '/')
             or parsed.query
             or parsed.fragment
             or not parsed.netloc
+            or (port is not None and not (1 <= port <= 65535))
         ):
             return None
         text = parsed.netloc.lower()
+    elif any(ch in text for ch in ('/', '@', '?', '#')):
+        return None
     if not re.fullmatch(r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?::\d{1,5})?', text):
         return None
     if ':' in text:
@@ -272,11 +288,13 @@ def _prune(pool: dict[str, float], now: float) -> None:
 
 
 def seal_cookie(kind: str, payload: dict, ttl: int, *, _jti: str | None = None) -> str:
+    if isinstance(ttl, bool) or not isinstance(ttl, int) or ttl < 1 or ttl > 86400:
+        raise ValueError('invalid_ttl')
     secret = session_secret()
     if secret is None:
         raise RuntimeError('missing_session_secret')
     now = time.time()
-    doc = {**payload, 'exp': int(now + ttl), 'jti': _jti or secrets.token_urlsafe(12)}
+    doc = {**payload, 'exp': int(math.ceil(now)) + ttl, 'jti': _jti or secrets.token_urlsafe(12)}
     pt = zlib.compress(json.dumps(doc, separators=(',', ':')).encode('utf8'), 6)
     nonce = secrets.token_bytes(16)
     k_enc, k_mac = _kdf(secret)
@@ -343,7 +361,7 @@ def revoke_cookie(kind: str, token: str | None) -> None:
     if not doc:
         return
     if durable_state.active():
-        ttl = max(1, min(86400, int(float(doc['exp']) - time.time()) + 1))
+        ttl = max(1, min(86400, int(math.ceil(float(doc['exp']) - time.time()))))
         durable_state.revoke_token(doc['jti'], ttl)
         return
     with _LOCK:
@@ -462,7 +480,10 @@ def callback(req: Request, req_origin: str, callback_url: str) -> Response:
         raise ValueError('invalid_token_payload')
     headers = {**_head(), 'Authorization': 'Bearer ' + data['access_token']}
     uid = identity(headers)
-    ttl = min(3600, int(data['expires_in']) - 30)
+    expires_in = data.get('expires_in')
+    if isinstance(expires_in, bool) or not isinstance(expires_in, (int, float)) or not math.isfinite(expires_in):
+        raise ValueError('invalid_expires_in')
+    ttl = min(3600, int(expires_in) - 30)
     if ttl <= 0:
         raise ValueError('short_ttl')
     sid_tok = mint_session_cookie(uid, headers, ttl)
@@ -769,7 +790,7 @@ def render(req: Request, path: str, user: tuple[str, dict[str, str]]) -> Respons
 
 
 def _healthz(req_origin: str, callback_url: str) -> JSONResponse:
-    miss = hosted_missing() if is_hosted() else []
+    miss = hosted_missing() if is_hosted() else durable_state.durable_missing()
     supa_ok = _safe_supabase_url() is not None
     pub_ok = bool(publishable_key())
     sec_ok = session_secret() is not None
@@ -777,8 +798,8 @@ def _healthz(req_origin: str, callback_url: str) -> JSONResponse:
     bstat = bundle_status(check_ignores=False)
     bundle_ok = bool(bstat['ok'])
     db_cfg = durable_state.state_configured()
-    db_req = durable_state.require_durable_state()
-    db_mode = 'postgres_rpc' if db_cfg else ('unconfigured' if db_req else 'local_single_worker')
+    db_active = durable_state.active()
+    db_mode = 'postgres_rpc' if db_cfg else ('unconfigured' if db_active else 'local_single_worker')
     db_ready = False
     if db_cfg and not miss:
         try:
@@ -788,7 +809,7 @@ def _healthz(req_origin: str, callback_url: str) -> JSONResponse:
     g_state = google() if (supa_ok and pub_ok and not miss and bundle_ok) else None
     auth_ready = bool(
         bundle_ok and not miss and supa_ok and pub_ok and sec_ok and email_ok and g_state is True
-        and (db_ready if (db_req or db_cfg) else True)
+        and (db_ready if db_active else True)
     )
     return JSONResponse(
         {
@@ -861,7 +882,7 @@ def route(req: Request) -> Response:
                 },
                 503,
             )
-    elif durable_state.require_durable_state():
+    elif durable_state.active():
         miss_durable = durable_state.durable_missing()
         if miss_durable:
             return JSONResponse({'error': 'server_misconfigured', 'missing': miss_durable}, 503)

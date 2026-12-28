@@ -223,6 +223,94 @@ def run():
         _stop_proc(pg_proc)
         shutil.rmtree(pg_dir, ignore_errors=True)
 
+    # Malformed origin/state URL rejection and local durable fail-closed on invalid state URL
+    bad_supabase_urls = [
+        '', '   ', 'http://insecure.supabase.co', 'https://evil.com#@foo', 'https://user@evil.com',
+        'https://user:pass@evil.com', 'https://evil.com\\@good.com', 'https://evil.com:0',
+        'https://evil.com:70000', 'https://evil.com:abc', 'https://evil.com/path', 'https://evil.com?x=1',
+        'https://evil.com#frag', 'https://evil.com with space', 'https://*.supabase.co',
+        'https://', 'ftp://evil.com',
+    ]
+    for bad in bad_supabase_urls:
+        with patch.dict(os.environ, {'SUPABASE_URL': bad}, clear=False):
+            assert app._safe_supabase_url() is None, bad
+            try:
+                sources.supabase_origin()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('supabase_origin accepted ' + repr(bad))
+    with patch.dict(os.environ, {'SUPABASE_URL': 'https://Example.COM/'}, clear=False):
+        assert app.supabase_url() == 'https://example.com'
+        assert sources.supabase_origin() == 'https://example.com'
+    for bad_host in (
+        '', '*', '*.vercel.app', 'https://user@host.example', 'https://host.example\\@evil',
+        'https://host.example:99999', 'http://host.example?x=1', 'host.example/path',
+        'host:0', 'host:70000', 'host@evil', 'evil.com#x', 'evil.com?x',
+    ):
+        assert app._normalize_host(bad_host) is None, bad_host
+    for good_host, expected_host in (
+        ('127.0.0.1:8000', '127.0.0.1:8000'),
+        ('app.example.com', 'app.example.com'),
+        ('https://App.Example.com/', 'app.example.com'),
+        ('http://localhost:3000/', 'localhost:3000'),
+    ):
+        assert app._normalize_host(good_host) == expected_host, good_host
+
+    bad_state_urls = [
+        '', '   ', '*', 'https://*.example.test', 'https://user@state.example.test',
+        'https://user:pass@state.example.test', 'https://state.example.test\\@evil.test',
+        'https://state.example.test:0', 'https://state.example.test:99999',
+        'https://state.example.test:abc', 'https://state.example.test?x=1',
+        'https://state.example.test#frag', 'https://state.example.test/a//b',
+        'https://state.example.test/../x', 'ftp://state.example.test', 'http://state.example.test',
+        'https://state.example.test with space', 'https://', 'http://127.0.0.1.evil.test',
+    ]
+    for bad in bad_state_urls:
+        with patch.dict(
+            os.environ,
+            {
+                'VERCEL': '', 'VERCEL_ENV': '', 'CORTEX_HOSTED': '',
+                'CORTEX_STATE_URL': bad, 'CORTEX_STATE_TOKEN': DURABLE_TOKEN,
+                'SUPABASE_PUBLISHABLE_KEY': 'sb_publishable_test_only_000000000000',
+                'CORTEX_SESSION_SECRET': 'test-session-secret-for-product-operations-0001',
+                'CORTEX_OWNER_EMAIL': 'owner@example.invalid',
+                'SUPABASE_URL': 'https://example.com',
+            },
+            clear=False,
+        ):
+            assert durable_state.valid_state_url() is None, bad
+            assert durable_state.active() is True
+            assert durable_state.durable_missing() == ['CORTEX_STATE_URL']
+            with TestClient(app.app, base_url=app.ORIGIN) as hc:
+                hz = hc.get('/api/healthz').json()
+                assert hz['auth_ready'] is False and hz['durable_state_ready'] is False and hz['durable_state_mode'] == 'unconfigured'
+                assert 'CORTEX_STATE_URL' in hz['missing_env']
+                assert hc.get('/api/archive').status_code == 503
+                assert hc.get('/workspace').status_code == 503
+    with patch.dict(
+        os.environ,
+        {
+            'VERCEL': '', 'VERCEL_ENV': '', 'CORTEX_HOSTED': '',
+            'CORTEX_STATE_TOKEN': DURABLE_TOKEN,
+        },
+        clear=False,
+    ):
+        for good_url, expected_url in (
+            ('https://state.example.test', 'https://state.example.test'),
+            ('https://state.example.test/path/', 'https://state.example.test/path'),
+            ('http://127.0.0.1:8080/', 'http://127.0.0.1:8080'),
+            ('http://[::1]:8080', 'http://[::1]:8080'),
+            ('http://localhost:1234', 'http://localhost:1234'),
+        ):
+            os.environ['CORTEX_STATE_URL'] = good_url
+            assert durable_state.valid_state_url() == expected_url, good_url
+        with patch.dict(os.environ, {'VERCEL': '1'}, clear=False):
+            for hosted_bad in ('http://127.0.0.1:8080', 'http://[::1]:8080', 'http://localhost:1234'):
+                os.environ['CORTEX_STATE_URL'] = hosted_bad
+                assert durable_state.valid_state_url() is None, hosted_bad
+    print('PASS malformed SUPABASE_URL/host/CORTEX_STATE_URL rejection and local durable fail-closed')
+
     # Hosted fail-closed checks for wildcard CORTEX_ALLOWED_HOSTS, bad SUPABASE_URL, invalid CORTEX_OWNER_EMAIL, short secret, non-HTTPS/missing durable state, incomplete bundle
     base_hosted = {
         'VERCEL': '1',

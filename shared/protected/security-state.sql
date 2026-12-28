@@ -156,27 +156,28 @@ begin
     raise exception 'invalid_rate_limit_args';
   end if;
 
-  insert into cortex_security.rate_limits (bucket, actor_digest, window_started_at, window_ends_at, hits)
-  values (p_bucket, p_actor_digest, at_time, at_time + make_interval(secs => p_window_s), 1)
-  on conflict (bucket, actor_digest) do nothing;
-  if found then
-    return jsonb_build_object('allowed', true, 'retry_after', 0);
-  end if;
-
-  select window_ends_at, hits into v_ends, v_hits
-  from cortex_security.rate_limits
-  where bucket = p_bucket and actor_digest = p_actor_digest
-  for update;
-
-  if not found then
+  loop
+    at_time := clock_timestamp();
     insert into cortex_security.rate_limits (bucket, actor_digest, window_started_at, window_ends_at, hits)
     values (p_bucket, p_actor_digest, at_time, at_time + make_interval(secs => p_window_s), 1)
-    on conflict (bucket, actor_digest) do update
-      set window_started_at = case when cortex_security.rate_limits.window_ends_at <= at_time then at_time else cortex_security.rate_limits.window_started_at end,
-          window_ends_at = case when cortex_security.rate_limits.window_ends_at <= at_time then at_time + make_interval(secs => p_window_s) else cortex_security.rate_limits.window_ends_at end,
-          hits = case when cortex_security.rate_limits.window_ends_at <= at_time then 1 else cortex_security.rate_limits.hits + 1 end;
-    return jsonb_build_object('allowed', true, 'retry_after', 0);
-  end if;
+    on conflict (bucket, actor_digest) do nothing;
+    if found then
+      return jsonb_build_object('allowed', true, 'retry_after', 0);
+    end if;
+
+    select window_ends_at, hits into v_ends, v_hits
+    from cortex_security.rate_limits
+    where bucket = p_bucket and actor_digest = p_actor_digest
+    for update;
+
+    if not found then
+      continue;
+    end if;
+    -- Refresh the clock after waiting on the row lock so window expiry is
+    -- evaluated against the post-lock time, not the stale pre-wait timestamp.
+    at_time := clock_timestamp();
+    exit;
+  end loop;
 
   if v_ends <= at_time then
     update cortex_security.rate_limits

@@ -26,6 +26,12 @@ node shared/protected/metadata-test.cjs
 node shared/protected/commercial-schema-test.cjs
 $env:PYTHONPATH='shared/protected;.'; python -B -u shared/protected/durable_state_test.py
 
+# 2b. Native PostgreSQL 17 + PostgREST concurrency/restart gate (not PGlite; disposable localhost Docker containers)
+# Pull the digest-pinned images once (or use locally cached images via CORTEX_NATIVE_PG_IMAGE / CORTEX_NATIVE_PGRST_IMAGE).
+docker pull postgis/postgis@sha256:188e1d7cc374050c24805fa1e92b97f542dab6ddd402bbfd7eee5e4e6a6afa08
+docker pull postgrest/postgrest@sha256:c847127074bd26e1b8d3f7c0e6e01e5346f4b85dd34f5d699fd230af960827c0
+$env:CORTEX_NATIVE_PG_IMAGE='postgis/postgis@sha256:188e1d7cc374050c24805fa1e92b97f542dab6ddd402bbfd7eee5e4e6a6afa08'; $env:CORTEX_NATIVE_PGRST_IMAGE='postgrest/postgrest@sha256:c847127074bd26e1b8d3f7c0e6e01e5346f4b85dd34f5d699fd230af960827c0'; python -B -u shared/protected/native_postgres_test.py --no-browser
+
 # 3. Backend unit, source, auth, Shell04, Node (154 checks), pytest, and Edge/Chromium E2E
 $env:PYTHONPATH='shared/protected;.'; python -B -m unittest operations_status_test product_routes_test coral_context_test -v
 $env:PYTHONPATH='shared/protected;.'; python -B -u shared/protected/sources_test.py

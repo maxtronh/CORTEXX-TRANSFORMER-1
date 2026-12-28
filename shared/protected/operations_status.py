@@ -17,7 +17,7 @@ _OBSERVATION_PATTERNS = (
     (r"\d{4}-\d{2}-\d{2}", "%Y-%m-%d"),
     (r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", "%Y-%m-%d %H:%M"),
 )
-_RETRIEVAL_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})")
+_RETRIEVAL_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}(?::\d{2})?)")
 _HOLD = "NOAA provider quality advisory for January-July 2024: observations withheld pending verified replacement."
 _ARCHIVE = "Validated local archive extract; contextual evidence only. Current provider, freshness and scientific model validation not established."
 _UNKNOWN = "No validated local archive extract available; current source and scientific model validation not established."
@@ -39,7 +39,8 @@ def _retrieved(value):
     if not isinstance(value, str) or not _RETRIEVAL_RE.fullmatch(value):
         return None
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc).isoformat()
+        normalized = re.sub(r"([+-]\d{2})$", r"\1:00", value.replace("Z", "+00:00"))
+        return datetime.fromisoformat(normalized).astimezone(timezone.utc).isoformat()
     except (ValueError, OverflowError):
         return None
 
@@ -139,7 +140,7 @@ def build_overview(archive_data, *, auth_config: bool, bundle_ok: bool, hosted: 
     db_check = db_state if isinstance(db_state, str) and db_state in _DB_STATES else "not_checked"
     durable_mode = (
         "postgres_rpc" if durable_state.state_configured()
-        else ("unconfigured" if durable_state.require_durable_state() else "local_single_worker")
+        else ("unconfigured" if durable_state.active() else "local_single_worker")
     )
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),

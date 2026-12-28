@@ -2,8 +2,8 @@
   "schema": "cortex-bundle-manifest/v1",
   "module_count": 20,
   "file_count": 110,
-  "total_bytes": 2405931,
-  "manifest_sha256": "f4f9fc489ad4fc3dbacf3d5d536a6680e10ce6d55fd21826c3d30459195911dd",
+  "total_bytes": 2407508,
+  "manifest_sha256": "fd8eb12121470de9067eeed4fef89f97b0618e1da49016dbd98b23b6b9780a08",
   "files": [
     {
       "path": "CORTEXX_TRANSFORMERS_Diagrams_and_Workflows/PROJECT_DIAGRAMS_INDEX.md",
@@ -313,9 +313,9 @@
     },
     {
       "path": "shared/protected/app.py",
-      "size": 40460,
-      "sha256": "c65e1c26945a53232fa47c85b10acc95ee5a305f908f6b413f0b03f183fcea8d",
-      "sha1": "0e94d35d2b300ec0e718661f0d71f42f0b3ca5fe"
+      "size": 41355,
+      "sha256": "2fdfb31abd92d06478683f3c19932fb34adfeb6a4c527fb5c2627f89d50e9d74",
+      "sha1": "48cec0d02465260ce0e374554bf71c1d3cc771aa"
     },
     {
       "path": "shared/protected/archive.json",
@@ -331,9 +331,9 @@
     },
     {
       "path": "shared/protected/durable_state.py",
-      "size": 7939,
-      "sha256": "d1cf0808e79b38a30cfd54a6e954f00e15acd753a05909fcf79714629dd9a8eb",
-      "sha1": "e142c85ffaddb0f0cd996d4b0189a593dc9607e4"
+      "size": 8238,
+      "sha256": "059567ef7652d6791520d5d9dc635f9a024a47fed6a496f4a21a2049f0fa233b",
+      "sha1": "a3a80474bba4666c9cbead98cc2d064f0fe394d9"
     },
     {
       "path": "shared/protected/guard.js",
@@ -379,9 +379,9 @@
     },
     {
       "path": "shared/protected/operations_status.py",
-      "size": 7867,
-      "sha256": "0821569bda15ab50a21edc138c6f064e86f90bfd0a2c5175c2b99c85f258e96c",
-      "sha1": "c82c32ef990c0c719ec511435c248af08907d361"
+      "size": 7924,
+      "sha256": "b4f9a058ede803c49c400eb755f57162991a229ef9ad38cca8abc6d8cb33e5e7",
+      "sha1": "b53b23b168e2c1514cc50e62f854186bab14f4e8"
     },
     {
       "path": "shared/protected/shell-fixtures.json",
@@ -397,9 +397,9 @@
     },
     {
       "path": "shared/protected/sources.py",
-      "size": 12436,
-      "sha256": "8e31ae3711167758f1b8ef257709441f0616b36b9c55a6f71036a3be7bf85429",
-      "sha1": "95f811e67484a2202f25616e63a5402f917d5dfe"
+      "size": 12762,
+      "sha256": "79958b67d6db5a6139c96c2fd362101b73c35facf1c38d4eda72d7718151d197",
+      "sha1": "783ce07c7b1db732558f1a194911d78cb26ecd7a"
     },
     {
       "path": "shared/protected/sources_archive.py",

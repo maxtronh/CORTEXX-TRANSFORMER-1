@@ -17,8 +17,8 @@ _SLUG_RE = re.compile(r'^[0-9]{2}-[a-z0-9-]{1,40}$')
 _BUCKET_RE = re.compile(r'^[a-z0-9_]{1,32}$')
 _VALID_STATES = frozenset(('response_received', 'archive_fallback', 'quality_hold', 'unavailable'))
 _OBS_RE = re.compile(r'^[0-9T:+.Z -]{4,35}$')
-_RETRIEVED_RE = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$')
-_LOCAL_RPC_HOSTS = frozenset(('127.0.0.1', 'localhost'))
+_RETRIEVED_RE = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}(?::\d{2})?)$')
+_LOCAL_RPC_HOSTS = frozenset(('127.0.0.1', 'localhost', '::1'))
 
 
 class DurableStateError(RuntimeError):
@@ -33,14 +33,28 @@ def require_durable_state() -> bool:
     return bool(is_hosted_env() or os.environ.get('CORTEX_REQUIRE_DURABLE_STATE') == '1')
 
 
+def durable_requested() -> bool:
+    return bool(
+        require_durable_state()
+        or (os.environ.get('CORTEX_STATE_URL') or '').strip()
+        or (os.environ.get('CORTEX_STATE_TOKEN') or '').strip()
+        or (os.environ.get('CORTEX_STATE_APIKEY') or '').strip()
+    )
+
+
 def valid_state_url() -> str | None:
     raw = (os.environ.get('CORTEX_STATE_URL') or '').strip()
-    if not raw or any(ch in raw for ch in ('*', ' ', '\t', '\r', '\n', '?')):
+    if not raw or any(ch in raw for ch in ('*', '\\', ' ', '\t', '\r', '\n', '?')):
         return None
-    parsed = urlsplit(raw)
+    try:
+        parsed = urlsplit(raw)
+        port = parsed.port
+    except ValueError:
+        return None
     host = (parsed.hostname or '').lower()
     if (
         not host
+        or '@' in parsed.netloc
         or parsed.username is not None
         or parsed.password is not None
         or parsed.query
@@ -53,10 +67,6 @@ def valid_state_url() -> str | None:
     elif parsed.scheme == 'http' and not is_hosted_env() and host in _LOCAL_RPC_HOSTS:
         pass
     else:
-        return None
-    try:
-        port = parsed.port
-    except ValueError:
         return None
     if port is not None and not (1 <= port <= 65535):
         return None
@@ -78,7 +88,7 @@ def state_configured() -> bool:
 
 
 def durable_missing() -> list[str]:
-    if not require_durable_state():
+    if not durable_requested():
         return []
     missing: list[str] = []
     if valid_state_url() is None:
@@ -89,7 +99,7 @@ def durable_missing() -> list[str]:
 
 
 def active() -> bool:
-    return bool(require_durable_state() or state_configured())
+    return durable_requested()
 
 
 def _digest_hex(prefix: str, raw: str) -> str:

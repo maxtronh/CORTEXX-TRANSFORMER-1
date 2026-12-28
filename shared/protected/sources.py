@@ -12,17 +12,24 @@ def supabase_origin() -> str:
     raw = (os.environ.get('SUPABASE_URL', PROJECT) or '').strip()
     if 'SUPABASE_URL' in os.environ and not os.environ['SUPABASE_URL'].strip():
         raise ValueError('SUPABASE_URL must not be empty')
-    parsed = urlsplit(raw)
+    if any(ch in raw for ch in ('*', '\\', ' ', '\t', '\r', '\n')):
+        raise ValueError('SUPABASE_URL must be a valid https:// origin')
+    try:
+        parsed = urlsplit(raw)
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError('SUPABASE_URL must be a valid https:// origin') from exc
     host = parsed.hostname or ''
     if (
         parsed.scheme != 'https'
         or not host
+        or '@' in parsed.netloc
         or parsed.username is not None
         or parsed.password is not None
         or parsed.path not in ('', '/')
         or parsed.query
         or parsed.fragment
-        or any(ch in raw for ch in ('*', ' ', '\t', '\r', '\n'))
+        or (port is not None and not (1 <= port <= 65535))
     ):
         raise ValueError('SUPABASE_URL must be a valid https:// origin')
     return f'https://{parsed.netloc.lower()}'
