@@ -30,4 +30,6 @@ def prepare_training_frame(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series
         clean[column] = pd.to_numeric(clean[column], errors="coerce")
     if clean.empty:
         raise ValueError("No labelled objects remain after validation")
-    return clean.loc[:, FEATURE_COLUMNS], clean.loc[:, TARGET_COLUMN].astype(str)
+    features: pd.DataFrame = clean.loc[:, list(FEATURE_COLUMNS)]
+    target: pd.Series = clean[TARGET_COLUMN].astype(str)
+    return features, target
