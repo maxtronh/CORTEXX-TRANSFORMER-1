@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landslide Intelligence · NASA 20X</title>
+<style>
+:root{color-scheme:dark;background:#0e1722;color:#e7eff6;font:16px/1.5 system-ui}body{max-width:64rem;margin:2rem auto;padding:0 1rem}form{display:flex;flex-wrap:wrap;gap:1rem}label{display:grid}input,select{font:inherit}svg{width:100%;background:#1b293b;border-radius:.5rem;margin-top:1rem}.notice{padding:.7rem 1rem;background:#49371f;border-radius:.45rem}p{max-width:76ch}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1rem}dd{margin:0}dt{font-weight:bold}
+</style></head><body>
+<h1>Terrain and rainfall screening</h1>
+<p class="notice"><strong>Fictional data and demo thresholds.</strong> Not a susceptibility probability, event forecast, warning, or site assessment.</p>
+<form id="controls">
+<label>Rainfall scenario<select id="scenario"></select></label>
+<label>Map color <select id="layer"><option value="screen">Demo rule</option><option value="slope">Terrain slope</option><option value="rain">72-hour rainfall</option></select></label>
+<label>Camera rotation <input type="range" id="rotation" min="-180" max="180" value="-22"></label>
+<label>Camera elevation <input type="range" id="pitch" min="20" max="75" value="42"></label>
+<label>Inspect cell <select id="cell"></select></label>
+</form>
+<svg role="img" aria-labelledby="title desc" viewBox="0 0 810 430"><title id="title">3D synthetic hillside terrain</title><desc id="desc">Map height is fixture elevation. Colors show the selected diagnostic; holes are missing terrain. The selected cell's values are listed below.</desc><g id="mesh"></g></svg>
+<p id="legend"></p><p id="coverage" role="status"></p>
+<dl id="facts" aria-label="Selected cell details"></dl>
+<p>The rule only checks whether the sample meets two illustrative thresholds: 24° slope and 90 mm over 72 hours. Missing inputs are not classified. These are not real trigger thresholds.</p>
+<script type="module" src="./view.mjs"></script></body></html>
