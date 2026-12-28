@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Air Quality Intelligence · NASA 20X</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;color:#e7effb;background:#101b28}body{max-width:66rem;margin:2rem auto;padding:0 1rem}p{max-width:70ch}.flag{background:#46351a;padding:.6rem 1rem;border-radius:.4rem}form{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}label{display:grid;gap:.2rem}select,input{font:inherit}svg{display:block;width:100%;background:#17293a;border-radius:.6rem}.table{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.5rem;border-bottom:1px solid #526679}caption{text-align:left;font-weight:bold}.muted{color:#c7d8ec}
+</style>
+<h1>Air Quality Intelligence</h1>
+<p class="flag"><strong>Synthetic data only.</strong> No real monitoring sites, live pollution data, AQI, health guidance or surface concentration estimates.</p>
+<form>
+  <label>UTC fixture date <select id="date"></select></label>
+  <label>Map layer <select id="layer"><option value="aod">Satellite AOD</option><option value="pm25">Ground PM2.5</option></select></label>
+  <label>Rotation <input type="range" min="-180" max="180" value="-28" id="bearing"></label>
+  <label>Camera tilt <input type="range" min="10" max="65" value="40" id="pitch"></label>
+</form>
+<svg viewBox="0 0 790 430" role="img" aria-labelledby="map-title map-desc"><title id="map-title">Perspective map of a synthetic station grid in Central India</title><desc id="map-desc">Column heights encode the selected measurement; data and matching results appear below.</desc><g id="scene"></g></svg>
+<p class="muted" id="legend"></p>
+<p id="summary" role="status"></p>
+<div class="table"><table><caption>Independent ground-monitor pairing diagnostics</caption>
+<thead><tr><th scope="col">Station</th><th scope="col">Ground PM2.5 (µg/m³)</th><th scope="col">Candidate cell</th><th scope="col">Paired AOD</th><th scope="col">Match status</th></tr></thead><tbody id="pairs"></tbody></table></div>
+<p class="muted">The pairing compares records; it does not convert AOD to PM2.5. Map heights show relative values, not elevation or aerosol altitude.</p>
+<script type="module" src="./view.mjs"></script>
+</html>
