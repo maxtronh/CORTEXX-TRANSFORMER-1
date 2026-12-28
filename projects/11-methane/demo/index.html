@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Methane Intelligence · NASA 20X</title><style>
+:root{color-scheme:dark;background:#111b2a;color:#eff5fb;font:16px/1.5 system-ui}
+body{max-width:60rem;margin:2rem auto;padding:0 1rem}form{display:flex;gap:1rem;flex-wrap:wrap}label{display:grid}select,input{font:inherit}svg{width:100%;background:#203247;border-radius:.5rem;margin-top:1rem}.flag{padding:.65rem 1rem;background:#473923;border-radius:.45rem}p{max-width:73ch}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.5rem;border-bottom:1px solid #516580}
+</style></head><body>
+<h1>Methane column enhancement</h1>
+<p class="flag"><strong>Synthetic pixels only.</strong> Not a methane detection, facility attribution, gas concentration at ground level, or emission-rate estimate.</p>
+<form id="controls"><label>Scene<select id="scene"></select></label>
+<label>Map layer<select id="layer"><option value="delta">Column enhancement</option><option value="raw">Raw column</option></select></label>
+<label>Camera rotation<input type="range" id="angle" min="-180" max="180" value="-23"></label>
+<label>Inspect pixel<select id="pixel"></select></label></form>
+<svg viewBox="0 0 800 400" role="img" aria-labelledby="title desc"><title id="title">Synthetic methane swath tiles on an angled map</title><desc id="desc">Column tops show the selected value on a fictional pixel grid. Heights are graphical units, not chemical altitude. The selected pixel can be read below.</desc><g id="plot"></g></svg>
+<p id="legend"></p><p id="summary" role="status"></p><p id="detail"></p>
+<table><caption>Demo contiguous pixel groups</caption><thead><tr><th scope="col">Group</th><th scope="col">Pixels</th><th scope="col">Peak delta (ppb)</th></tr></thead><tbody id="groups"></tbody></table>
+<p>Grouping requires at least three edge-connected pixels above the demo threshold. The threshold is for this synthetic example, not an instrument detection limit.</p>
+<script type="module" src="./view.mjs"></script></body></html>
