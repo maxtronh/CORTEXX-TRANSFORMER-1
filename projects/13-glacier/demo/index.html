@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glacier repeat elevation · NASA 20X</title><style>
+:root{color-scheme:dark;background:#101c2a;color:#eef7ff;font:16px/1.5 system-ui}body{max-width:64rem;margin:2rem auto;padding:0 1rem}form{display:flex;flex-wrap:wrap;gap:1rem}label{display:grid}select,input{font:inherit}svg{width:100%;background:#24384e;border-radius:.5rem;margin-top:1rem}.flag{padding:.65rem 1rem;background:#493c22;border-radius:.45rem}p{max-width:72ch}.table{overflow:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.45rem;border-bottom:1px solid #536a80}
+</style></head><body>
+<h1>Glacier repeat-track elevation</h1>
+<p class="flag"><strong>Synthetic samples.</strong> Not real glacier measurements, surface-wide change, glacier mass balance, or a forecast.</p>
+<form id="controls"><label>Fixture pair<select id="pair"></select></label>
+<label>Camera rotation<input id="angle" type="range" min="-180" max="180" value="-25"></label>
+<label>Camera elevation<input id="pitch" type="range" min="12" max="72" value="38"></label></form>
+<svg viewBox="0 0 820 390" role="img" aria-labelledby="title desc"><title id="title">Synthetic glacier repeat-track map</title><desc id="desc">Dots represent point locations at earlier elevations. The colors show illustrative corrected changes. No continuous glacier surface is calculated.</desc><g id="plot"></g></svg>
+<p>Amber: stable demo control · gray: change unavailable · blue: corrected lowering · orange: corrected rise · teal: no difference.</p>
+<p id="summary" role="status"></p>
+<div class="table"><table><caption>Repeat samples and illustrative uncertainty</caption><thead><tr><th scope="col">Point</th><th scope="col">Before (m)</th><th scope="col">After (m)</th><th scope="col">Raw Δ (m)</th><th scope="col">Corrected Δ (m)</th><th scope="col">Illustrative ± band (m)</th><th scope="col">Interpretation</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>The band is 1.96 times a synthetic root-sum-square uncertainty. It assumes independent errors and is not a confidence interval for real observations.</p>
+<script type="module" src="./view.mjs"></script></body></html>
