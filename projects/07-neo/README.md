@@ -83,3 +83,12 @@ The React + TypeScript dashboard prototype lives in [\`frontend/\`](frontend/). 
 ## ML training
 
 The API, schemas, database models, and dashboard are not trained AI models. An experimental orbit-class research baseline and reproducible training workflow are documented in [MODEL_TRAINING_PLAN.md](docs/MODEL_TRAINING_PLAN.md). Install \`pip install -e '.[ml,dev]'\` and use the documented CSV schema to train locally. This classifier does not predict trajectories, collision probability, or impact risk. No trained model artifact or model-performance claim is committed.
+
+## Offline 3D orbit geometry companion
+
+The standalone [orbit demo](orbit-demo/) is separate from the existing React, FastAPI, persistence and research workflows. From repo root, serve the tree with `python -m http.server 8000` and open `/projects/07-neo/orbit-demo/`. The static page reads its local geometry module; it does not query the backend or JPL. Only the orbit view is 3D.
+
+The module constructs a fixed Sun-centered ellipse from synthetic orbital elements. It rotates points by argument of perihelion, inclination and longitude of ascending node, then projects the resulting 3D coordinates onto the camera plane. It shows perihelion/aphelion, plane crossings (except for the coplanar example), and the sampled point's distance from the focus. The true-anomaly slider is geometric, not a time slider. The 1 AU ring is a reference, not a planetary orbit simulation, and there are no collision or risk computations.
+
+The undeployed `supabase/functions/p07-neo` source exposes a versioned synthetic catalog (GET) and one bounded trace (GET with `?orbit=tilted`). It reads no secrets and does not modify auth, the existing database, JPL clients or source records. The demo shares the geometry code directly, not the hosted endpoint. Any future real-data integration must verify element frame, epoch and definitions before displaying source-attributed geometry. Tests, browser verification, real-data integration and deployment were deferred.
+
